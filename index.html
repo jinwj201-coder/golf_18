@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#14532d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="골프 18홀" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+<script>window.GOLF_STATIC = true;</script>
+<title>명문 골프장 18홀</title>
+<style>
+/*
+  own-look 컨셉 (3안)
+  1) 크림색 종이 마스터스 리더보드 — 흰 판 위 초록 잉크만 있는 '종이' 방향
+  2) 야간 네온 퍼팅 클럽 — 자주·시안 네온이 번지는 밤 골프장
+  3) 4월의 오거스타 정원 그 자체 — 화면 가장자리까지 잔디·소나무·철쭉·흰 모래·호수가 이어지는 실제 코스 (채택)
+
+  SELECTED: 3. 화면 전체가 실제 골프 코스다. 바탕(그라운드)은 잔디 그린 계열(#1b4a2c)이고,
+  페어웨이·러프·벙커·워터·그린이 코스마다 다른 색감으로 화면을 가득 채운다.
+  화면 위 UI는 코스에 얹은 마스터스 리더보드처럼 크림색(#fffbea) 판 + 진초록 잉크(#14432a) + 노란 깃발 포인트(#ffd23f).
+  버튼·칩은 모두 같은 크림 판/초록 잉크를 쓰고, 클럽 바는 골프백 라벨처럼 배지(DR·IR·W·PT)로 표시한다.
+*/
+:root{
+  --cream:#fffbea; --cream2:#f6efd2; --ink:#14432a; --ink2:#39654e; --quiet:#5f7d6b;
+  --gold:#ffd23f; --gold-ink:#6b4b00; --line:rgba(20,67,42,.18); --line2:rgba(20,67,42,.32);
+  --green:#1b4a2c; --red:#d9412f; --blue:#1f6fd0;
+  --f-title:'Jua','Pretendard',sans-serif;
+  --f-body:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;background:#0f2c1b;font-family:var(--f-body);color:var(--ink);overflow:hidden;}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+#app{position:relative;width:100%;max-width:560px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#1b4a2c;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 60px rgba(0,0,0,.5);}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--safe-t) + 8px) 10px 0;pointer-events:none;display:flex;flex-direction:column;gap:6px;}
+.topbar{display:flex;align-items:center;gap:6px;}
+.spacer{flex:1;}
+.rbtn{pointer-events:auto;min-height:44px;min-width:44px;height:44px;border-radius:14px;background:rgba(255,251,234,.96);color:var(--ink);
+  border:1.5px solid var(--line2);box-shadow:0 2px 0 rgba(0,0,0,.28);display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 11px;font-weight:800;font-size:14px;line-height:1;}
+.rbtn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.28);}
+.rbtn svg{width:20px;height:20px;display:block;}
+.rbtn.icon{padding:0;width:44px;}
+.board{pointer-events:auto;background:linear-gradient(180deg,#fffdf2,#fbf5de);border-radius:16px;border:1.5px solid var(--line2);
+  box-shadow:inset 0 0 0 2px rgba(20,67,42,.08),0 5px 14px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px;padding:7px 12px 8px;min-height:66px;}
+.b-left{flex:1;min-width:0;}
+.b-head{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.b-hole{font-family:var(--f-title);font-size:19px;color:var(--ink);letter-spacing:-.2px;}
+.b-name{font-size:13.5px;font-weight:700;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.b-meta{margin-top:1px;font-size:12.5px;font-weight:600;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.b-meta b{color:var(--ink);font-weight:800;}
+.b-right{display:flex;flex-direction:column;align-items:flex-end;flex:none;}
+.b-strokes{font-family:var(--f-title);font-size:30px;line-height:1;color:var(--ink);}
+.b-strokes small{font-family:var(--f-body);font-size:12px;font-weight:800;margin-left:1px;color:var(--quiet);}
+.b-total{margin-top:3px;font-size:12.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff8dc;white-space:nowrap;}
+.b-total.under{background:#148a4a;color:#fff;}
+.b-total.over{background:#b04a26;color:#fff;}
+
+/* ---------- minimap ---------- */
+.minimap{position:absolute;right:10px;top:calc(var(--safe-t) + 130px);width:46px;height:156px;border-radius:12px;overflow:hidden;
+  border:1.5px solid rgba(255,251,234,.9);box-shadow:0 4px 10px rgba(0,0,0,.35);background:#256b3a;pointer-events:auto;padding:0;}
+.minimap canvas{width:100%;height:100%;display:block;}
+
+/* ---------- aim chip / hint / toast ---------- */
+#aimChip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 122px);background:rgba(20,67,42,.92);color:#fff8dc;
+  padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;display:flex;gap:8px;align-items:center;border:1.5px solid rgba(255,210,63,.7);}
+#aimChip.on{opacity:1;}
+#aimChip .pbar{width:74px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;}
+#aimChip .pfill{height:100%;width:0;border-radius:4px;background:#7ee06a;}
+#hintBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 122px);background:rgba(11,34,21,.72);color:#f4f1de;padding:7px 14px;
+  border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .3s;max-width:94%;overflow:hidden;text-overflow:ellipsis;}
+#toast{position:absolute;left:50%;top:calc(var(--safe-t) + 186px);transform:translate(-50%,-6px);background:#fffbea;color:var(--ink);border:2px solid var(--ink);
+  padding:10px 16px;border-radius:14px;font-weight:800;font-size:14.5px;box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:5;}
+#toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- club bar ---------- */
+#clubbar{position:absolute;left:0;right:0;bottom:0;padding:8px 8px calc(var(--safe-b) + 8px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+  background:linear-gradient(180deg,rgba(11,34,21,0),rgba(11,34,21,.58) 34%);z-index:4;}
+.club{min-height:58px;border-radius:16px;background:rgba(255,251,234,.95);border:1.5px solid var(--line2);box-shadow:0 2px 0 rgba(0,0,0,.3);
+  display:flex;align-items:center;gap:6px;padding:5px 7px;text-align:left;color:var(--ink);position:relative;overflow:hidden;}
+.club:active{transform:translateY(1px);}
+.club .badge{flex:none;width:32px;height:32px;border-radius:10px;background:var(--cream2);border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-title);font-size:13px;color:var(--ink);}
+.club .c-txt{min-width:0;display:flex;flex-direction:column;line-height:1.12;}
+.club .c-nm{font-size:13px;font-weight:800;white-space:nowrap;}
+.club .c-yd{font-size:11px;font-weight:700;color:var(--quiet);white-space:nowrap;}
+.club.on{background:var(--ink);color:#fff8dc;border-color:var(--gold);box-shadow:0 2px 0 rgba(0,0,0,.3),inset 0 0 0 2px var(--gold);}
+.club.on .badge{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+.club.on .c-yd{color:#d8e3c8;}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;z-index:20;background:rgba(10,30,19,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:flex;flex-direction:column;padding:calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px);opacity:0;pointer-events:none;transition:opacity .18s;}
+.ov.on{opacity:1;pointer-events:auto;}
+.sheet{background:var(--cream);border-radius:22px;border:2px solid var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1;max-height:100%;}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1.5px dashed var(--line2);flex:none;}
+.sheet-h .t1{font-family:var(--f-title);font-size:20px;line-height:1.15;color:var(--ink);}
+.sheet-h .t2{font-size:12.5px;font-weight:700;color:var(--quiet);margin-top:1px;}
+.sheet-h .grow{flex:1;min-width:0;}
+.sheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 12px;min-height:0;flex:1;overscroll-behavior:contain;}
+.sheet-f{flex:none;padding:8px 12px calc(8px + var(--safe-b));border-top:1.5px dashed var(--line2);display:flex;gap:8px;background:var(--cream);}
+.btn{min-height:48px;border-radius:14px;padding:0 16px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff8dc;
+  border:1.5px solid var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+.btn:active{transform:translateY(1px);}
+.btn.light{background:var(--cream2);color:var(--ink);border-color:var(--line2);}
+.btn.gold{background:var(--gold);color:var(--ink);border-color:var(--ink);}
+.btn.grow{flex:1;}
+.btn.danger{background:#b23a26;border-color:#7c2518;}
+.xbtn{flex:none;width:44px;height:44px;border-radius:14px;background:var(--cream2);border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;}
+
+/* course select */
+.cs-intro{margin:2px 2px 10px;font-size:13px;color:var(--ink2);font-weight:600;line-height:1.45;}
+.course{display:block;width:100%;text-align:left;background:#fffef7;border:1.5px solid var(--line2);border-radius:18px;padding:11px 12px;margin-bottom:9px;
+  box-shadow:0 2px 0 rgba(20,67,42,.18);position:relative;overflow:hidden;color:var(--ink);}
+.course:active{transform:translateY(1px);}
+.course .cs-top{display:flex;align-items:center;gap:8px;}
+.course .cs-nm{font-family:var(--f-title);font-size:18px;line-height:1.15;}
+.course .cs-en{font-size:11.5px;font-weight:700;color:var(--quiet);letter-spacing:.2px;}
+.course .cs-loc{font-size:12px;font-weight:700;color:var(--ink2);margin-top:2px;}
+.course .cs-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.tag{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--cream2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap;}
+.tag.sig{background:#eef6e2;}
+.tag.best{background:var(--gold);color:var(--ink);border-color:var(--ink);}
+.tag.prog{background:#e6efff;color:#1b4f9c;border-color:#b7cdf0;}
+.cs-swatch{display:flex;gap:3px;margin-left:auto;flex:none;}
+.cs-swatch i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:block;}
+.course .cs-desc{font-size:12px;color:var(--quiet);font-weight:600;margin-top:6px;line-height:1.4;}
+
+/* scorecard */
+.sc-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.sc-sum div{background:#fffef7;border:1.5px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;}
+.sc-sum b{display:block;font-family:var(--f-title);font-size:19px;line-height:1.1;color:var(--ink);}
+.sc-sum span{font-size:11px;font-weight:800;color:var(--quiet);}
+.sc-sec{font-family:var(--f-title);font-size:14px;color:var(--ink2);margin:8px 2px 5px;display:flex;align-items:center;gap:6px;}
+.sc-sec:after{content:"";flex:1;height:1.5px;background:var(--line);}
+.sc-hdr,.sc-row{display:grid;grid-template-columns:34px minmax(0,1fr) 28px 36px 32px 30px 32px;align-items:center;gap:2px;font-size:12.5px;padding:0 4px;}
+.sc-hdr{color:var(--quiet);font-weight:800;font-size:11px;padding-bottom:3px;}
+.sc-hdr span:nth-child(n+3),.sc-row span:nth-child(n+3){text-align:center;}
+.sc-row{width:100%;min-height:44px;border-radius:11px;background:#fffef7;border:1.5px solid var(--line);margin-bottom:4px;font-weight:700;color:var(--ink);text-align:left;}
+.sc-row:active{background:var(--cream2);}
+.sc-row.cur{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff7d6;}
+.sc-row .hno{font-family:var(--f-title);font-size:15px;}
+.sc-row .hname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--ink2);}
+.sc-row .yd{color:var(--quiet);font-size:11.5px;}
+.sc-row .sc{font-family:var(--f-title);font-size:16px;}
+.sc-row .rel.under{color:#0f7a40;}
+.sc-row .rel.over{color:#b23a26;}
+.sc-row .bs{font-size:11.5px;color:var(--gold-ink);font-weight:800;}
+.sc-total{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff8dc;border-radius:13px;padding:9px 12px;font-weight:800;font-size:14px;margin-top:6px;}
+.sc-total b{font-family:var(--f-title);font-size:20px;}
+
+/* preview map */
+.map-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#1b4a2c;border-radius:16px;overflow:hidden;margin-bottom:8px;}
+.map-wrap canvas{max-width:100%;max-height:100%;display:block;}
+.map-desc{font-size:13.5px;font-weight:600;color:var(--ink2);line-height:1.5;}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.lg{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--ink2);}
+.lg i{width:11px;height:11px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.25);}
+
+/* hole intro + done */
+#holeIntro{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.96);z-index:12;background:rgba(255,251,234,.96);border:2px solid var(--ink);
+  border-radius:18px;padding:12px 20px;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;max-width:88%;}
+#holeIntro.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#holeIntro .i1{font-family:var(--f-title);font-size:22px;color:var(--ink);line-height:1.15;}
+#holeIntro .i2{font-size:13px;font-weight:800;color:var(--ink2);margin-top:3px;}
+#holeIntro .i3{font-size:12px;font-weight:600;color:var(--quiet);margin-top:4px;line-height:1.35;}
+#doneCard{position:absolute;left:50%;bottom:calc(var(--safe-b) + 140px);transform:translate(-50%,14px);z-index:14;background:var(--cream);border:2px solid var(--ink);border-radius:20px;
+  padding:12px 14px 12px;box-shadow:0 10px 26px rgba(0,0,0,.42);display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;min-width:250px;max-width:92%;}
+#doneCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+#doneCard .d-word{font-family:var(--f-title);font-size:30px;line-height:1;color:var(--ink);}
+#doneCard .d-sub{font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:3px;white-space:nowrap;}
+#doneCard .d-sub em{font-style:normal;color:#0f7a40;}
+#doneCard .d-sub em.over{color:#b23a26;}
+#doneCard .btn{margin-left:auto;flex:none;min-height:46px;padding:0 14px;}
+.newbest{display:inline-block;background:var(--gold);border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;margin-left:6px;}
+
+/* round summary banner in scorecard */
+.rbanner{background:linear-gradient(180deg,#fff4c4,#ffe58a);border:2px solid var(--ink);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.rbanner .rb-t{font-family:var(--f-title);font-size:22px;line-height:1.1;}
+.rbanner .rb-s{font-size:13px;font-weight:800;color:var(--ink2);margin-top:3px;}
+.rbanner .rb-n{font-family:var(--f-title);font-size:34px;margin-left:auto;line-height:1;}
+
+@media (max-height:640px){
+  .board{min-height:58px;padding:5px 10px;}
+  .b-hole{font-size:17px;} .b-strokes{font-size:25px;}
+  .club{min-height:52px;} .club .badge{width:28px;height:28px;font-size:12px;}
+  .minimap{height:120px;top:calc(var(--safe-t) + 118px);}
+}
+
+/* ---------- shared bits used by engine UI ---------- */
+.pdot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #233c2b;vertical-align:-1px;flex:none;}
+.pdot.big{width:18px;height:18px;border-width:2.5px;}
+.b-pname{font-family:var(--f-title);font-size:15.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;}
+.b-head .pdot{margin-right:-1px;}
+.prow{display:flex;flex-wrap:wrap;gap:5px;pointer-events:none;}
+.pchip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,251,234,.94);border:1.5px solid var(--line2);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:800;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+.pchip.on{background:var(--ink);color:#fff8dc;border-color:var(--gold);}
+.pchip em{font-style:normal;color:var(--quiet);font-weight:800;}
+.pchip.on em{color:#d8e3c8;}
+.pchip b{font-weight:800;}
+.rowbtns{display:flex;gap:6px;margin-bottom:10px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.chip{min-height:44px;border-radius:999px;padding:0 13px;background:#fffef7;border:1.5px solid var(--line2);font-weight:800;font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;}
+.chip.on{background:var(--ink);color:#fff8dc;border-color:var(--ink);}
+.btn:disabled{opacity:.55;}
+.d-room{margin-top:4px;color:#14432a;font-weight:800;}
+
+/* standings */
+.stand{background:#fffef7;border:1.5px solid var(--line2);border-radius:16px;padding:6px;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;}
+.st-row{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px;border-radius:11px;font-size:13px;font-weight:800;color:var(--ink);}
+.st-row.cur{background:#fff3c4;}
+.st-row.me{background:#e9f4dc;}
+.st-rk{flex:none;width:34px;text-align:center;font-family:var(--f-title);font-size:15px;}
+.st-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.st-pl{flex:none;font-size:11.5px;color:var(--quiet);font-weight:700;margin-right:4px;}
+.st-tot{flex:none;width:52px;text-align:right;}
+.st-rel{flex:none;width:34px;text-align:right;font-family:var(--f-title);font-size:15px;}
+.st-rel.under{color:#0f7a40;} .st-rel.over{color:#b23a26;}
+
+/* scorecard extras */
+.sc-row.mp{grid-template-columns:40px 26px repeat(2,minmax(0,1fr));padding:0 6px;}
+.sc-row.mp span{text-align:center;}
+.sc-row.mp span:nth-child(-n+2){text-align:center;}
+.sc-hint{font-size:12px;font-weight:700;color:var(--quiet);margin-top:8px;line-height:1.45;}
+
+/* setup sheet */
+.su-best{background:#eef6e2;border:1.5px solid #b9d39c;border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:800;color:var(--ink2);margin:8px 0;}
+.su-saved{background:#fff2c2;border:2px solid var(--ink);border-radius:14px;padding:10px 11px;margin:8px 0;display:flex;align-items:center;gap:8px;}
+.su-saved-t{flex:1;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.35;}
+.su-saved .btn{min-height:44px;padding:0 13px;font-size:13.5px;flex:none;}
+.su-sec{font-family:var(--f-title);font-size:14.5px;color:var(--ink2);margin:12px 2px 6px;}
+.su-p{display:flex;align-items:center;gap:7px;background:#fffef7;border:1.5px solid var(--line);border-radius:13px;padding:6px 9px;margin-bottom:6px;}
+.su-col{flex:none;width:64px;font-size:12px;font-weight:800;color:var(--quiet);}
+.inp{flex:1;min-width:0;min-height:44px;border-radius:11px;border:1.5px solid var(--line2);background:#fff;padding:0 11px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);}
+.inp:focus{outline:2px solid var(--ink);outline-offset:1px;}
+.inp.code{letter-spacing:.22em;text-transform:uppercase;font-family:var(--f-title);font-size:19px;text-align:center;flex:none;width:150px;}
+.su-tip{font-size:12px;font-weight:700;color:var(--quiet);line-height:1.45;margin:8px 2px 2px;}
+
+/* leaderboard */
+.lb-info{font-size:12.5px;font-weight:800;color:var(--ink2);margin:2px 2px 8px;}
+.lb-off{background:#ffe9e2;border:1.5px solid #e0a18d;color:#8a3a20;border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:800;margin-bottom:8px;}
+.lb-empty{background:#fffef7;border:1.5px dashed var(--line2);border-radius:14px;padding:18px 12px;text-align:center;font-size:13px;font-weight:700;color:var(--quiet);}
+.lb-row{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;background:#fffef7;border:1.5px solid var(--line);border-radius:12px;margin-bottom:5px;font-weight:800;font-size:14px;color:var(--ink);}
+.lb-row.me{border-color:var(--ink);background:#fff7d6;box-shadow:inset 0 0 0 1.5px var(--ink);}
+.lb-rk{flex:none;width:38px;text-align:center;font-family:var(--f-title);font-size:15px;}
+.lb-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-me{display:inline-block;font-style:normal;background:var(--ink);color:#fff8dc;border-radius:999px;font-size:10.5px;padding:1px 7px;margin-left:5px;vertical-align:1px;}
+.lb-tot{flex:none;width:52px;text-align:right;font-family:var(--f-title);font-size:16px;}
+.lb-rel{flex:none;width:42px;text-align:right;font-family:var(--f-title);font-size:16px;padding:2px 6px;border-radius:8px;background:var(--cream2);}
+.lb-rel.under{color:#0f7a40;background:#e3f3d8;} .lb-rel.over{color:#b23a26;background:#ffe6de;}
+
+/* rooms */
+.room-card{background:#fffef7;border:1.5px solid var(--line2);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.room-code{font-size:14px;font-weight:800;color:var(--ink2);margin-bottom:2px;}
+.room-code b{font-family:var(--f-title);font-size:32px;letter-spacing:.14em;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:12px;padding:2px 12px;margin-left:4px;display:inline-block;}
+.room-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line2);border-radius:14px;background:#fffef7;margin:4px 0 10px;}
+.room-tbl{border-collapse:collapse;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;min-width:100%;}
+.room-tbl th,.room-tbl td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;min-width:28px;}
+.room-tbl th{background:var(--cream2);color:var(--ink2);font-size:11px;position:sticky;top:0;}
+.room-tbl td.sticky,.room-tbl th.sticky{position:sticky;left:0;background:#fffef7;text-align:left;min-width:74px;z-index:2;border-right:1.5px solid var(--line2);}
+.room-tbl th.sticky{background:var(--cream2);}
+.room-tbl tr.me td{background:#fff7d6;}
+.room-tbl tr.me td.sticky{background:#fff7d6;}
+.room-tbl .sep{border-left:1.5px solid var(--line2);}
+.room-tbl .tot{font-family:var(--f-title);font-size:14px;color:var(--ink);}
+
+/* ---------- static PWA: local best board ---------- */
+.lb-best{background:#fffef7;border:1.5px solid var(--line2);border-radius:16px;padding:10px 11px;margin-bottom:10px;}
+.lb-best-t{font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:7px;}
+.lb-hole-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;}
+.lb-hole{background:var(--cream2);border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center;font-size:10.5px;font-weight:700;color:var(--quiet);line-height:1.25;white-space:nowrap;overflow:hidden;}
+.lb-hole b{display:block;font-family:var(--f-title);font-size:15px;font-weight:400;color:var(--ink);margin-top:1px;}
+.lb-hole.none b{color:#b3c0b3;}
+.lb-note{font-size:12px;font-weight:600;color:var(--quiet);line-height:1.45;margin:2px 2px 6px;}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="골프 코스"></canvas>
+
+  <div id="hud">
+    <div class="topbar">
+      <button id="btnCourses" class="rbtn" aria-label="코스 선택">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>코스</span>
+      </button>
+      <div class="spacer"></div>
+      <button id="btnBoard" class="rbtn icon" aria-label="내 베스트 기록">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M12 12.5V17M8 20h8M4.5 6H8M16 6h3.5M5 6v1.5a2 2 0 0 0 2 2M19 6v1.5a2 2 0 0 1-2 2"/></svg>
+      </button>
+      <button id="btnMap" class="rbtn icon" aria-label="코스 미리보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>
+      </button>
+      <button id="btnCard" class="rbtn icon" aria-label="스코어카드">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.1" fill="currentColor"/></svg>
+      </button>
+      <button id="btnMute" class="rbtn icon" aria-label="소리 켜기/끄기"></button>
+    </div>
+    <div class="board" id="board">
+      <div class="b-left">
+        <div class="b-head">
+          <span class="pdot" id="hDot"></span>
+          <span class="b-pname" id="hPlayer"></span>
+          <span class="b-hole" id="hHole">1번 홀</span>
+          <span class="b-name" id="hName"></span>
+        </div>
+        <div class="b-meta"><span id="hPar">Par 4</span> · <span id="hYd">445야드</span> · <span id="hRem">남은 445야드</span></div>
+      </div>
+      <div class="b-right">
+        <div class="b-strokes"><span id="hStrokes">0</span><small>타</small></div>
+        <div class="b-total" id="hTotal">총 E</div>
+      </div>
+    </div>
+    <div id="playersRow" class="prow" hidden></div>
+  </div>
+
+  <button id="minimapBtn" class="minimap" aria-label="코스 미리보기 열기"><canvas id="minimap" width="92" height="312"></canvas></button>
+
+  <div id="aimChip"><span id="aimTxt">파워 0%</span><span class="pbar"><span class="pfill" id="aimFill"></span></span><span id="aimDist">예상 0야드</span></div>
+  <div id="hintBar">화면 아무 곳이나 뒤로 당겼다 놓으면 샷!</div>
+  <div id="toast" hidden></div>
+
+  <div id="holeIntro"><div class="i1" id="in1"></div><div class="i2" id="in2"></div><div class="i3" id="in3"></div></div>
+
+  <div id="doneCard">
+    <div>
+      <div class="d-word" id="doneWord">파!</div>
+      <div class="d-sub" id="doneSub"></div>
+    </div>
+    <button class="btn gold" id="doneBtn">다음 홀 →</button>
+  </div>
+
+  <div id="clubbar"></div>
+
+  <!-- 코스 선택 -->
+  <div class="ov" id="ovCourses">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1">명문 코스 18홀</div><div class="t2">실제 스코어카드로 떠나는 세계의 명문 코스 8곳</div></div>
+      </div>
+      <div class="sheet-b">
+        <div class="rowbtns">
+          <button class="btn light grow" id="btnOpenBoard">🏆 내 베스트 기록</button>
+        </div>
+        <div class="cs-intro">코스를 고르면 인원(1~4명)과 닉네임을 정해 라운딩을 시작합니다. <b>18홀 완주 기록</b>은 이 기기에 저장됩니다.</div>
+        <div id="courseList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 라운드 설정 -->
+  <div class="ov" id="ovSetup">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1" id="suTitle">코스</div><div class="t2" id="suSub"></div></div>
+        <button class="xbtn" data-close="ovSetup" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-b" id="setupBody"></div>
+      <div class="sheet-f" id="setupFoot"></div>
+    </div>
+  </div>
+
+  <!-- 스코어카드 -->
+  <div class="ov" id="ovCard">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1" id="cdTitle">스코어카드</div><div class="t2" id="cdSub"></div></div>
+        <button class="xbtn" data-close="ovCard" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-b" id="cardBody"></div>
+      <div class="sheet-f">
+        <button class="btn light grow" id="btnNewRound">새 라운드</button>
+        <button class="btn grow" data-close="ovCard">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 코스 미리보기 -->
+  <div class="ov" id="ovMap">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1" id="mpTitle">코스 미리보기</div><div class="t2" id="mpSub"></div></div>
+        <button class="xbtn" data-close="ovMap" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-b" id="mapBody">
+        <div class="map-wrap"><canvas id="mapCanvas"></canvas></div>
+        <div class="map-desc" id="mapDesc"></div>
+        <div class="map-legend" id="mapLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 온라인 랭킹 -->
+  <div class="ov" id="ovBoard">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1">내 베스트 기록</div><div class="t2">이 기기 저장 · 코스별 베스트</div></div>
+        <button class="xbtn" id="btnBoardRefresh" aria-label="새로고침">↻</button>
+        <button class="xbtn" data-close="ovBoard" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-b" id="boardBody">
+        <div class="chips" id="boardTabs"></div>
+        <div id="boardList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 친구와 방 경기 -->
+  <div class="ov" id="ovRoom">
+    <div class="sheet">
+      <div class="sheet-h">
+        <div class="grow"><div class="t1">친구와 방 경기</div><div class="t2">최대 4명 · 각자 폰으로 같은 코스</div></div>
+        <button class="xbtn" data-close="ovRoom" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-b" id="roomBody"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+
+<script>
+/* ============================================================
+   GOLF COURSE DATA — 실제 명문 코스 8곳 × 18홀
+   홀 레코드: [par, yards, 홀 이름/별칭, 설명, 옵션]
+   옵션: d=도그레그 옆오프셋(yd) · w=페어웨이 반폭 · g=[그린 rx,ry]
+         B=그린 기준 벙커[dx,dy,rx,ry,rot] · BL=페어웨이 벙커[t,side(-1/0/1),rx,ry]
+         W=그린 기준 워터[dx,dy,rx,ry,rot] · WL=코스 가로지르는 워터[t,rx,ry,옆오프셋]
+         pot=팟 벙커[dx,dy,r] · island=1 아일랜드 그린 · coast='L'|'R' 바다
+         road=1 로드홀 도로 · nt=1 나무 없음 · B:[] 벙커 없음
+   야드·파: 각 클럽/대회 공식 스코어카드 기준(2025~2026).
+   ============================================================ */
+window.GOLF_COURSES = [
+/* ---------------------------------------------------------------- 1. AUGUSTA NATIONAL (2026 마스터스) */
+{
+  id:'augusta', kr:'오거스타 내셔널', en:'Augusta National Golf Club', loc:'미국 조지아주 오거스타',
+  sub:'마스터스 홈코스 · 2026 마스터스 티', par:72, yds:7565, teeName:'마스터스 티',
+  sig:['아멘 코너 11~13','12번 골든 벨','16번 레드버드'],
+  desc:'4월의 마스터스가 열리는 성지. 소나무 숲과 철쭉, 흰 모래, 레이스 크릭이 코스를 가른다.',
+  defW:15, defG:[11.5,9.5], acc:'#e8558a',
+  pal:{f1:'#8ed364',f2:'#82c959',fr:'#61ae48',r1:'#2f7d3c',r2:'#2a7236',g1:'#9ce279',g2:'#90d96c',s1:'#f7f0dc',s2:'#d6c492',w1:'#36a2e5',w2:'#1e7cc8',t1:'#1c5330',t2:'#287342',t3:'#409c5c',fl:'#f05c8e',fl2:'#ffa8c4',edge:'#123a22',tuft:'#3f8f4c'},
+  style:{tree:'pine', border:'forest', flower:1, tuft:0},
+  holes:[
+    [4,445,'Tea Olive','오르막 도그레그 라이트. 오른쪽 깊은 페어웨이 벙커를 넘겨야 한다.',{d:[0,2,8,13,12,7],BL:[[0.55,1,6,4.5]],B:[[-9,7,4.5,3,0.5],[8,8,5,3.5,-0.4]]}],
+    [5,585,'Pink Dogwood','내리막 도그레그 레프트. 그린 앞 두 개의 깊은 벙커가 지킨다.',{d:[0,-4,-12,-16,-14,-11],BL:[[0.62,1,5.5,4]],B:[[-8,9,5.5,4,0.4],[8,9,5.5,4,-0.4]]}],
+    [4,350,'Flowering Peach','짧지만 그린 왼쪽 벙커와 오른쪽→왼쪽 경사가 까다롭다.',{d:[0,0,2,3,2,0],BL:[[0.5,-1,5,3.5],[0.72,1,5,3.5]],B:[[-10,5,5.5,4,0.5],[6,9,4,3,-0.3]]}],
+    [3,240,'Flowering Crab Apple','긴 파3. 그린 앞 좌우 벙커와 뒤→앞 경사 주의.',{d:[0,1,2,1,0,-1],B:[[-8,8,5.5,4,0.4],[8,8,5.5,4,-0.4]]}],
+    [4,495,'Magnolia','오르막 도그레그. 페어웨이 벙커(캐리 313야드)와 그린 뒤 벙커.',{d:[0,1,5,10,8,6],BL:[[0.6,-1,6,6],[0.62,1,6,5]],B:[[0,-11,8,4,0],[8,7,4.5,3,-0.4]]}],
+    [3,180,'Juniper','큰 그린을 향한 파3. 앞 왼쪽 벙커만 조심하면 기회.',{d:[0,0,1,2,1,0],B:[[-9,7,6,4.5,0.5]],g:[13,10.5]}],
+    [4,450,'Pampas','전반에서 좁은 페어웨이. 그린 주변 5개 벙커가 에워싼다.',{d:[0,1,3,5,4,2],w:12,B:[[-8,9,4.5,3,0.4],[-3,11,4,2.6,0],[4,11,4,2.6,0],[8,9,4.5,3,-0.4],[-6,-8,4,2.6,0.2],[6,-8,4,2.6,-0.2]],g:[11,8.5]}],
+    [5,570,'Yellow Jasmine','페어웨이 벙커를 피해 좌측으로. 그린사이드 벙커 없이 길고 좁은 그린.',{d:[0,3,9,11,6,0],BL:[[0.5,1,6.5,4.5],[0.68,-1,5,3.5]],B:[],g:[9,11.5]}],
+    [4,460,'Carolina Cherry','클럽하우스로 향하는 도그레그 레프트. 그린 왼쪽 두 벙커와 강한 경사.',{d:[0,-2,-8,-13,-11,-6],BL:[[0.55,1,5,3.5]],B:[[-9,6,5.5,4,0.5],[-11,-2,4.5,3,0.3]]}],
+    [4,495,'Camellia','마스터스 역사상 최난도 홀. 왼쪽의 60야드 장벙커와 오른쪽 벙커.',{d:[0,-1,-5,-9,-8,-4],BL:[[0.5,-1,5,10]],B:[[8,6,5,4,-0.4]]}],
+    [4,520,'White Dogwood','아멘 코너의 시작. 그린 왼쪽 연못, 오른쪽 벙커, 뒤쪽 레이스 크릭.',{d:[0,2,8,13,10,4],W:[[-18,6,11,8,0.15],[0,-15,14,2.5,0]],BL:[[0.6,1,5,4]],B:[[6,6,5,3.5,-0.4]],g:[10.5,9]}],
+    [3,155,'Golden Bell','레이스 크릭 앞, 좁은 그린. 앞 1개·뒤 2개 벙커 — 가장 유명한 파3.',{d:[0,0,0,0,0,0],W:[[-4,30,24,6,0.05]],B:[[-9,14,4.5,3,0.5],[-7,-14,4.5,3,0.3],[8,-13,4.5,3,-0.3]],g:[7.5,9],w:12}],
+    [5,545,'Azalea','스위핑 도그레그 레프트. 그린 앞 개울과 뒤쪽 4개 벙커 — 1,600그루 철쭉.',{d:[0,-5,-16,-23,-20,-12],W:[[2,20,20,5.5,0.05]],B:[[-10,-13,5,3,0.4],[-2,-15,5,2.8,0],[7,-14,5,3,-0.3],[12,-9,4.5,2.8,-0.6]]}],
+    [4,440,'Chinese Fir','코스에서 유일하게 벙커가 없는 홀. 큰 그린과 오른쪽→왼쪽 경사.',{d:[0,1,2,3,1,-2],B:[],g:[13.5,11]}],
+    [5,550,'Firethorn','그린 앞 연못이 승부처. 오른쪽 벙커, 왼쪽으로 뻗은 나무들.',{d:[0,-1,-4,-7,-7,-3],W:[[0,21,22,8.5,0]],B:[[11,5,5.5,4,-0.5]]}],
+    [3,170,'Redbud','전부 물 너머로 치는 파3. 그린 주변 3개 벙커.',{d:[0,0,0,-1,0,0],W:[[0,42,26,15,0]],B:[[-11,10,4.5,3,0.5],[-8,-13,4.5,3,0.4],[9,-12,4.5,3,-0.4]],g:[10.5,9],w:13}],
+    [4,450,'Nandina','아주 좁은 페어웨이. 그린 앞 양쪽 벙커와 3단 그린.',{d:[0,1,2,3,2,0],w:12,B:[[-8,8,5,3.5,0.4],[8,8,5,3.5,-0.4]]}],
+    [4,465,'Holly','오르막 도그레그 라이트. 왼쪽 엘보 벙커 2개와 그린 앞 양쪽 벙커.',{d:[0,2,9,15,13,8],BL:[[0.55,-1,5.5,4],[0.62,-1,4.5,3.5]],B:[[-8,8,5,3.8,0.4],[7,8,5,3.8,-0.4]],g:[12,10]}]
+  ]
+},
+/* ---------------------------------------------------------------- 2. PEBBLE BEACH GOLF LINKS (Gold 6,801) */
+{
+  id:'pebble', kr:'페블 비치 골프 링크스', en:'Pebble Beach Golf Links', loc:'미국 캘리포니아 페블 비치',
+  sub:'PGA 투어 AT&T 페블 비치 프로암 · 골드 티', par:72, yds:6801, teeName:'골드 티',
+  sig:['7번 해안 파3','8번 절벽 세컨드','18번 바다 마무리'],
+  desc:'태평양 절벽 위 해안 링크스. 4~10번 홀과 18번 홀은 바다가 왼쪽을 따라 흐른다.',
+  defW:14, defG:[10.5,9], acc:'#1f78c8',
+  pal:{f1:'#93cc6a',f2:'#88c260',fr:'#699f4e',r1:'#567450',r2:'#4d6b47',g1:'#a4da84',g2:'#98d079',s1:'#f8f2e2',s2:'#d9caa2',w1:'#2f8fd8',w2:'#185fa8',t1:'#163d2b',t2:'#22583c',t3:'#357551',fl:null,fl2:null,edge:'#2c4a3e',tuft:'#93a062'},
+  style:{tree:'cypress', border:'links', flower:0, tuft:1, coastOnlyHoles:1},
+  holes:[
+    [4,378,'1번 홀','해안 절벽을 향해 살짝 휘는 파4. 페어웨이 코너 벙커를 넘겨 150야드 어프로치.',{d:[0,3,9,12,10,5],BL:[[0.58,1,5.5,4]]}],
+    [5,509,'2번 홀','게스트 플레이에선 2온도 노려볼 수 있는 파5. 그린 100야드 앞 숨은 크로스 벙커.',{d:[0,-2,-7,-9,-5,0],BL:[[0.52,-1,6,4]]}],
+    [4,397,'3번 홀','좌측 도그레그. 양쪽 벙커 사이로 스레드해야 하는 페어웨이.',{d:[0,-3,-11,-14,-11,-5],BL:[[0.42,-1,5,4],[0.58,1,5,4]]}],
+    [4,333,'4번 홀','2019 US오픈에서 유일하게 언더파로 끝난 파4. 9개 벙커와 첫 바다 조망.',{d:[0,2,8,13,12,8],coast:'L',BL:[[0.5,1,5,4],[0.66,-1,4.5,3.5]],B:[[7,7,5,3.5,-0.4],[-8,6,4.5,3,0.5],[9,-1,4,2.5,-0.2]]}],
+    [3,189,'5번 홀','그린이 왼앞→오른뒤로 흐르는 파3.',{d:[0,0,1,1,0,0],B:[[-8,8,5,3.5,0.4]],g:[12,10]}],
+    [5,498,'6번 홀','두 번째 샷이 4층 높이의 높은 페어웨이로 오르는 명물 파5.',{d:[0,2,7,10,7,2],BL:[[0.55,1,5.5,4]]}],
+    [3,107,'7번 홀','가장 짧은 명물 파3. 바다 코브와 바람을 읽는 승부.',{d:[0,0,-3,-5,-4,-2],coast:'L',B:[[-8,6,5,3.5,0.4],[8,7,5,3.5,-0.4]],g:[10,8.5],w:13}],
+    [4,416,'8번 홀','절벽 너머 그린을 향한 세컨드 샷 — 페블의 시그니처.',{d:[0,1,4,7,5,2],coast:'L',BL:[[0.55,-1,5,4]],B:[[7,7,5,3.5,-0.4]],g:[10.5,8.5],w:13}],
+    [4,483,'9번 홀','2019 US오픈 최난도 홀. 페어웨이가 카멜 비치로 흘러내리는 긴 파4.',{d:[0,2,8,12,8,3],coast:'L',BL:[[0.5,1,5,4]],B:[[7,7,5,3.5,-0.4],[-7,-8,4,3,0.3]],w:13}],
+    [4,444,'10번 홀','카멜 비치로 기우는 가장 넓은 페어웨이, 절벽 끝 그린.',{d:[0,3,8,11,8,3],coast:'L',BL:[[0.55,1,5.5,4]],B:[[-8,7,5,4,0.4],[7,7,5,3.5,-0.4]]}],
+    [4,370,'11번 홀','페어웨이 왼쪽을 공략하면 페블에서 가장 작은 그린이 열린다.',{d:[0,-2,-6,-8,-5,-1],B:[[-8,7,4.5,3,0.4],[6,8,4,3,-0.3]],g:[9.5,8.5],w:13}],
+    [3,202,'12번 홀','벙커에 둘러싸인 202야드 파3.',{d:[0,1,2,2,1,0],B:[[-9,7,5,3.5,0.45],[8,8,5,3.5,-0.4],[0,12,5,3,0]]}],
+    [4,401,'13번 홀','바다를 왼쪽에 두고 치는 파4.',{d:[0,2,6,8,5,1],B:[[7,7,5,3.5,-0.4]],BL:[[0.55,1,5,4]],w:13}],
+    [5,559,'14번 홀','2019 US오픈에서 오버파로 남은 파5. 높이 띄운 그린이 가장 어렵다.',{d:[0,-2,-7,-10,-7,-2],BL:[[0.55,-1,5.5,4]],B:[[-8,8,5,4,0.4],[7,8,5,3.8,-0.4],[0,13,5,3,0]]}],
+    [4,392,'15번 홀','페어웨이 한가운데 팟벙커를 피해 125야드 어프로치.',{d:[0,0,1,1,0,0],BL:[[0.55,0,4.5,4]],B:[[7,7,5,3.5,-0.4]],w:13}],
+    [4,400,'16번 홀','페어웨이 중앙 아일랜드 벙커를 넘겨 150야드. 그린은 오른쪽→왼쪽 경사.',{d:[0,1,3,5,4,1],BL:[[0.52,0,5,4]],B:[[-8,7,5,3.5,0.4],[7,8,4.5,3,-0.4]]}],
+    [3,182,'17번 홀','모래시계 모양 그린의 명물 파3. 핀 위치에 따라 15야드 차.',{d:[0,0,0,0,0,0],B:[[-9,6,5,3.5,0.4],[9,6,5,3.5,-0.4],[-8,-8,4.5,3,0.3],[8,-8,4.5,3,-0.3]],g:[10,11]}],
+    [5,541,'18번 홀','가장 유명한 마무리 파5. 페어웨이 벙커를 넘기거나 오른쪽 레이업, 바다 옆 그린.',{d:[0,1,5,9,7,2],coast:'L',BL:[[0.5,0,5.5,4]],B:[[-8,8,5,3.8,0.4],[7,7,5,3.5,-0.4]]}]
+  ]
+},
+/* ---------------------------------------------------------------- 3. ST ANDREWS OLD COURSE (Championship 7,313) */
+{
+  id:'standrews', kr:'세인트 앤드루스 올드 코스', en:'The Old Course, St Andrews', loc:'영국 스코틀랜드 파이프',
+  sub:'디 오픈 챔피언십 코스 · 7,313야드', par:72, yds:7313, teeName:'챔피언십 티',
+  sig:['1번 스윌컨 번','17번 로드 홀','18번 톰 모리스'],
+  desc:'골프의 발상지. 나무 한 그루 없는 너른 링크스에 100개가 넘는 팟 벙커와 7개의 공유 그린이 있다.',
+  defW:18, defG:[12,9.5], acc:'#b08a2e',
+  pal:{f1:'#a6c96d',f2:'#9bbf63',fr:'#8aaa58',r1:'#b9a465',r2:'#af9a5c',g1:'#aad280',g2:'#9fc975',s1:'#eedbAB',s2:'#c9b17c',w1:'#3f90cf',w2:'#2669a4',t1:'#4f6d3b',t2:'#5f7d45',t3:'#d6bd42',fl:null,fl2:null,edge:'#8c7b4d',tuft:'#d9c785'},
+  style:{tree:null, border:'links', flower:0, gorse:1, tuft:1},
+  holes:[
+    [4,375,'Burn','R&A 클럽하우스 앞에서 시작. 그린 앞 스윌컨 번을 넘어야 한다.',{d:[0,0,1,1,0,0],W:[[0,22,14,2.2,0.05]],B:[],pot:[[-8,-6,1.8],[8,-5,1.8]]}],
+    [4,452,'Dyke','넓어 보이지만 왼쪽 치프스 벙커와 오른쪽 고지대를 피해야 한다.',{d:[0,1,3,4,3,1],BL:[[0.55,-1,3,2.5]],B:[],pot:[[-7,6,1.8],[7,6,1.6]],w:18}],
+    [4,398,'Cartgate (Out)','거대한 카트게이트 벙커가 그린 앞을 막는다. 15번과 그린을 공유.',{d:[0,-1,-3,-4,-3,-1],B:[],pot:[[0,7,3.2],[-8,4,1.8],[8,5,1.6]],g:[12,10]}],
+    [4,480,'Ginger Beer','긴 파4. 페어웨이 벙커 라인을 넘겨 좁은 그린으로.',{d:[0,1,4,5,4,1],BL:[[0.6,-1,3,2.5]],B:[],pot:[[-6,7,1.8],[7,6,1.8]]}],
+    [5,570,'Hole O\'Cross (Out)','파5. 페어웨이를 가로지르는 벙커 라인을 공략한다.',{d:[0,-2,-5,-6,-4,-1],BL:[[0.66,0,3.5,2.2]],B:[],pot:[[-7,6,1.8],[7,6,1.8]],w:19}],
+    [4,414,'Heathery (Out)','페어웨이 좌우 벙커 사이로 좁아지는 파4.',{d:[0,1,2,3,2,0],B:[],pot:[[-6,6,1.8],[6,7,1.8]],w:17}],
+    [4,371,'High (Out)','블라인드 티샷. 오른쪽 고지대 너머 페어웨이.',{d:[0,2,5,6,4,1],BL:[[0.5,0,3,2.5]],B:[],pot:[[-6,6,1.8],[6,6,1.6]],w:16}],
+    [3,187,'Short','첫 파3. 그린 앞뒤 팟 벙커와 바람을 읽어야 한다.',{d:[0,0,0,0,0,0],B:[],pot:[[-7,5,2.2],[6,6,2.2]],w:16,g:[11,9]}],
+    [4,352,'End','전반 마지막 홀. 홈 그린을 향해 좁아지는 페어웨이.',{d:[0,-1,-3,-4,-3,-1],B:[],pot:[[-6,6,1.8],[6,6,1.6]],w:16,g:[11,9]}],
+    [4,386,'Bobby Jones','가장 너른 페어웨이. 8번과 그린을 공유한다.',{d:[0,1,3,4,3,1],B:[],pot:[[-7,6,1.8]],w:20,g:[12,10]}],
+    [3,174,'High (In)','174야드 파3. 7번 그린을 공유한다.',{d:[0,0,0,0,0,0],B:[],pot:[[-6,5,2],[6,5,2]],w:16,g:[10,9]}],
+    [4,351,'Heathery (In)','짧은 파4. 페어웨이 좌우 팟 벙커 주의.',{d:[0,-1,-2,-2,-1,0],B:[],pot:[[-6,6,1.8],[6,6,1.8]],w:17,g:[11,9]}],
+    [4,465,'Hole O\'Cross (In)','465야드 파4. 5번 그린을 공유하는 롱 홀.',{d:[0,1,3,4,3,1],BL:[[0.68,0,3.5,2.4]],B:[],pot:[[-6,6,1.8],[6,6,1.8]],g:[11,9]}],
+    [5,614,'Long','614야드 최장 파5. 4번 그린을 노리는 도그레그.',{d:[0,-2,-5,-6,-4,-1],BL:[[0.62,0,3.5,2.5]],B:[],pot:[[-7,6,1.8],[7,6,1.8]],g:[12,9]}],
+    [4,455,'Cartgate (In)','455야드 파4. 300야드 부근에서 페어웨이가 좁아진다.',{d:[0,1,3,4,3,1],B:[],pot:[[-6,6,2],[6,6,2]],w:16,g:[11,10]}],
+    [4,418,'Corner of the Dyke','418야드 파4. 2번 그린을 공유한다.',{d:[0,1,2,3,2,1],BL:[[0.55,1,3,2.5]],B:[],pot:[[-6,6,1.8],[6,6,1.8]],w:17,g:[11,9]}],
+    [4,495,'Road','로드 홀. 도그레그 라이트, 그린 앞 로드 벙커와 뒤쪽 도로·돌담.',{d:[0,-3,-1,5,12,16],w:16,B:[],pot:[[-3,6,2.6],[5,5,1.8]],g:[6.5,8],road:1}],
+    [4,356,'Tom Morris','스윌컨 브리지와 밸리 오브 신, 번을 넘어 홈 그린으로.',{d:[0,1,3,4,2,0],w:20,W:[[0,20,14,2.2,0.05]],B:[],pot:[[-7,-6,1.8]],g:[12,10]}]
+  ]
+},
+/* ---------------------------------------------------------------- 4. TPC SAWGRASS — THE PLAYERS STADIUM (7,352) */
+{
+  id:'sawgrass', kr:'TPC 소그래스 스타디움', en:'TPC Sawgrass — The Players Stadium Course', loc:'미국 플로리다 포트 베드라 비치',
+  sub:'더 플레이어스 챔피언십 · 7,352야드', par:72, yds:7352, teeName:'더 플레이어스 티',
+  sig:['17번 아일랜드 그린','18번 호수 옆 파4','9번 두 갈래 페어웨이'],
+  desc:'거의 모든 홀에 물이 도사리는 플로리다 스타디움 코스. 17번 아일랜드 그린이 상징이다.',
+  defW:13, defG:[10,8.8], acc:'#1d9aa8',
+  pal:{f1:'#8ad65f',f2:'#7fcd55',fr:'#62af49',r1:'#2e8240',r2:'#2a773b',g1:'#9de571',g2:'#91db67',s1:'#faf4e3',s2:'#dbcaa0',w1:'#30a6c9',w2:'#1a7ea1',t1:'#1f5b35',t2:'#2c7a48',t3:'#4aa368',fl:'#f2799f',fl2:'#ffc0d4',edge:'#154628',tuft:'#45934f'},
+  style:{tree:'oak', border:'forest', flower:1, tuft:0},
+  holes:[
+    [4,424,'Switchback','왼→오 도그레그. 페어웨이 벙커 뒤로 그린이 열린다.',{d:[0,2,6,8,5,0],BL:[[0.55,1,5,4]]}],
+    [5,555,'Lake on the right','오른쪽 내내 호수가 따라오는 파5. 그린은 벙커와 마운드가 지킨다.',{d:[0,2,6,9,7,3],WL:[[0.55,10,26,20]],B:[[-8,8,5,3.8,0.4],[8,8,5,3.8,-0.4]]}],
+    [3,182,'Over the sand','그린 앞 벙커를 넘겨야 하는 파3.',{d:[0,0,0,0,0,0],BL:[[0.72,0,5,3]],B:[[-8,7,5,3.5,0.4],[8,7,5,3.5,-0.4]],w:13}],
+    [4,387,'The lagoon','라군이 왼쪽에서 그린을 압박한다.',{d:[0,-1,-4,-5,-3,0],WL:[[0.66,12,8,-16]],B:[[-8,7,5,3.5,0.4]]}],
+    [4,469,'The dell','페어웨이 벙커를 넘어 오르막 그린으로.',{d:[0,1,4,5,3,0],BL:[[0.55,1,5,4]],B:[[-8,7,5,3.5,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,413,'Pedestal green','물가에 높이 솟은 그린. 왼쪽 물과 벙커 주의.',{d:[0,0,2,3,2,0],WL:[[0.55,9,14,15]],B:[[-8,7,4.5,3,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,450,'Water both sides','좌우 모두 물인 좁은 페어웨이. 정확도가 전부다.',{d:[0,1,3,2,1,0],w:11,WL:[[0.45,7,16,-14],[0.62,7,14,14]],B:[[-8,7,4.5,3,0.4],[7,7,4.5,3,-0.4]]}],
+    [3,236,'The long three','236야드 장거리 파3. 그린 오른쪽은 호수.',{d:[0,0,0,0,0,0],WL:[[0.7,10,5,12]],B:[[-9,7,5,3.5,0.4],[9,7,5,3.5,-0.4]],g:[11,9.5]}],
+    [5,601,'Two fairways','페어웨이가 두 갈래로 갈라진 601야드 파5. 양쪽에 호수.',{d:[0,2,5,6,3,-1],WL:[[0.5,10,22,-20],[0.75,12,10,16]],B:[[-8,8,5,3.8,0.4],[8,8,5,3.8,-0.4]]}],
+    [4,419,'The cross bunker','페어웨이를 가로지르는 크로스 벙커.',{d:[0,1,2,2,1,0],BL:[[0.52,0,5.5,3.2]],B:[[-8,7,5,3.5,0.4],[7,8,4.5,3,-0.4]]}],
+    [5,573,'Behind the water','그린 앞 연못을 넘어야 하는 파5.',{d:[0,-1,-4,-5,-3,0],W:[[0,24,22,9,0]],BL:[[0.55,-1,5,4]],B:[[-9,7,4.5,3,0.4],[8,6,4.5,3,-0.4]]}],
+    [4,365,'The short four','드라이버로도 노려볼 수 있는 짧은 파4.',{d:[0,2,6,8,5,1],w:12,B:[[8,7,5,3.5,-0.4],[-8,7,4.5,3,0.4]]}],
+    [3,183,'Along the pond','연못을 따라가는 파3.',{d:[0,0,0,0,0,0],WL:[[0.5,8,16,16]],B:[[-8,7,4.5,3,0.4],[8,7,4.5,3,-0.4]],g:[10,9],w:12}],
+    [4,485,'Sand down the left','왼쪽은 모래와 물, 오른쪽은 잔디 벙커.',{d:[0,1,4,6,4,1],w:12,BL:[[0.5,-1,5,8]],WL:[[0.4,8,18,-18]],B:[[-8,7,5,3.5,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,470,'Through the oaks','참나무 가지가 좌우에서 뻗어 나온 좁은 홀.',{d:[0,-1,-2,-2,-1,0],w:11,BL:[[0.55,1,5,4],[0.55,-1,4.5,3.5]],B:[[-8,7,4.5,3,0.4],[7,7,4.5,3,-0.4]]}],
+    [5,537,'Right to left','오른쪽→왼쪽으로 크게 휘는 파5. 오른쪽에 물.',{d:[0,-3,-10,-13,-10,-4],WL:[[0.55,9,18,17],[0.8,8,10,17]],B:[[-8,8,5,3.8,0.4],[8,8,5,3.8,-0.4]]}],
+    [3,141,'The island','물에 둘러싸인 아일랜드 그린 — 골프에서 가장 유명한 파3.',{d:[0,0,0,0,0,0],island:1,B:[[-8,-9,3.5,2.5,0.3]],g:[11,9.5],w:12}],
+    [4,462,'Along the lake','왼쪽 내내 호수, 좁은 페어웨이. 최후의 승부처.',{d:[0,1,3,4,2,0],w:12,WL:[[0.5,10,26,-19]],BL:[[0.6,1,4.5,3.5]],B:[[-8,7,5,3.5,0.4],[8,7,4.5,3,-0.4]]}]
+  ]
+},
+/* ---------------------------------------------------------------- 5. BETHPAGE STATE PARK — BLACK (2025 라이더컵) */
+{
+  id:'bethpage', kr:'베스페이지 블랙', en:'Bethpage State Park — Black Course', loc:'미국 뉴욕주 파밍데일',
+  sub:'2025 라이더컵 · 파70 · 7,398야드', par:70, yds:7398, teeName:'챔피언십 티',
+  sig:['15번 오르막 엘리베이티드 그린','17번 프로텍티드 파3','13번 608야드 파5'],
+  desc:'“경고: 숙련된 골퍼만 이용 가능.” 빽빽한 숲과 높은 페스큐 러프, 거대한 벙커의 메이저 무대.',
+  defW:12.5, defG:[11,9.3], acc:'#3a5f2e',
+  pal:{f1:'#7cc458',f2:'#71b94e',fr:'#579e44',r1:'#2a6535',r2:'#245a2f',g1:'#8dd36c',g2:'#82ca62',s1:'#f3ecda',s2:'#d2c39c',w1:'#3a8fd0',w2:'#266aa8',t1:'#163d26',t2:'#20542f',t3:'#32703f',fl:null,fl2:null,edge:'#0f2e1c',tuft:'#b7a561'},
+  style:{tree:'oak', border:'forest', flower:0, tuft:1, dense:1},
+  holes:[
+    [4,397,'1번 홀','높은 티에서 오른쪽으로 꺾이는 파4. 그린 앞 오른쪽 벙커와 앞 3분의 1의 급경사.',{d:[0,4,12,17,14,8],BL:[[0.58,1,5.5,4]],B:[[7,7,5,3.5,-0.4],[-8,8,4.5,3,0.5]]}],
+    [4,389,'2번 홀','숲 능선 사이로 왼쪽으로 꺾이는 파4. 오른쪽 벙커와 높은 그린.',{d:[0,-3,-10,-14,-12,-6],BL:[[0.55,-1,5,4]],B:[[-8,7,5,3.5,0.4],[7,8,4.5,3,-0.4]],g:[10.5,9]}],
+    [3,230,'3번 홀','230야드 장거리 파3.',{d:[0,0,0,0,0,0],B:[[-9,7,5,3.8,0.4],[9,7,5,3.8,-0.4]],g:[11,9.5],w:13}],
+    [5,517,'4번 홀','벙커 무리를 왼쪽으로 돌아가는 파5.',{d:[0,-2,-8,-12,-9,-3],BL:[[0.42,-1,5.5,4],[0.55,-1,5,4]],B:[[-8,8,5,3.8,0.4],[7,8,4.5,3,-0.4]]}],
+    [4,478,'5번 홀','긴 파4. 페어웨이 벙커와 높은 그린.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5.5,4.5]],B:[[-8,8,5,3.8,0.4],[8,8,5,3.5,-0.4]]}],
+    [4,408,'6번 홀','양쪽 큰 벙커 사이 착지 구역, 그린은 약 20피트 아래.',{d:[0,0,1,1,0,0],BL:[[0.5,-1,5,4],[0.5,1,5,4]],B:[[-8,7,5,3.5,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,524,'7번 홀','라이더컵에선 파4로 치르는 524야드 장홀. 두 번의 장타가 필요하다.',{d:[0,1,4,6,4,1],BL:[[0.55,-1,5.5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]],g:[11,9.5]}],
+    [3,210,'8번 홀','210야드 파3.',{d:[0,0,0,0,0,0],B:[[-9,7,5,3.5,0.4],[9,7,5,3.5,-0.4]],g:[10.5,9],w:13}],
+    [4,460,'9번 홀','긴 파4. 오른쪽 벙커 라인을 피해 좌측으로.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5,4]],B:[[-8,7,5,3.5,0.4]]}],
+    [4,502,'10번 홀','좌우 페어웨이 벙커, 높은 그린 주변 벙커.',{d:[0,0,1,1,0,0],BL:[[0.48,-1,5,4],[0.55,1,5,4]],B:[[-8,7,5,3.5,0.4],[8,7,4.5,3,-0.4]]}],
+    [4,435,'11번 홀','블라인드 티샷. 페어웨이 오른쪽, 그린 앞은 가짜 앞면.',{d:[0,2,6,8,5,1],B:[[-8,6,5,3.5,0.4],[7,8,4.5,3,-0.4]]}],
+    [4,515,'12번 홀','크로스 벙커를 넘어야 하는 가장 어려운 티샷. 큰 그린.',{d:[0,1,2,2,1,0],BL:[[0.46,0,6,3.5]],B:[[-8,8,5,3.8,0.4],[8,8,5,3.5,-0.4]],g:[12,10]}],
+    [5,608,'13번 홀','608야드 파5. 왼쪽 큰 벙커, 그린 30야드 앞 크로스 벙커.',{d:[0,0,1,2,1,0],BL:[[0.45,-1,5.5,4],[0.84,0,5.5,3.5]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]],w:13}],
+    [3,161,'14번 홀','가장 짧은 파3. 그린 앞 계곡으로 흘러내리는 벙커.',{d:[0,0,0,0,0,0],B:[[-8,7,5,3.5,0.4],[8,7,5,3.5,-0.4]],g:[11.5,8.5],w:13}],
+    [4,484,'15번 홀','왼쪽으로 꺾이며 마지막 180야드가 오르막. 그린은 페어웨이보다 50피트 위.',{d:[0,-1,-5,-8,-5,0],BL:[[0.55,-1,5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,490,'16번 홀','높은 티에서 60피트 아래 좁은 페어웨이로. 그린 앞뒤 벙커.',{d:[0,1,2,2,1,0],BL:[[0.5,1,5,4]],B:[[8,7,5,3.5,-0.4],[-8,7,4.5,3,0.4]]}],
+    [3,179,'17번 홀','그린 앞 깊은 벙커가 지키는 명품 파3.',{d:[0,0,0,0,0,0],B:[[0,8,6,3.5,0],[-9,5,4,2.8,0.4],[9,5,4,2.8,-0.4]],g:[12,9],w:13}],
+    [4,411,'18번 홀','내리막 티샷. 양쪽 거대한 벙커 무리와 높은 그린 — 마지막 버디 기회.',{d:[0,0,1,1,0,0],BL:[[0.5,-1,5,4],[0.5,1,5,4]],B:[[-8,7,5,3.5,0.4],[7,7,4.5,3,-0.4]],w:13}]
+  ]
+},
+/* ---------------------------------------------------------------- 6. CLUB NINE BRIDGES 제주 (Black 7,225) */
+{
+  id:'ninebridges', kr:'클럽 나인브릿지', en:'Club Nine Bridges, Jeju', loc:'제주 서귀포시 안덕면',
+  sub:'아시아 명문 코스 · 블랙 티 7,225야드', par:72, yds:7225, teeName:'블랙 티',
+  sig:['한라산 조망','화산암 돌담','제주 바람'],
+  desc:'제주 화산암 돌담과 소나무 숲, 한라산과 바다를 잇는 자연 지형 그대로의 코스.',
+  defW:14, defG:[11.5,9.5], acc:'#e8772e',
+  pal:{f1:'#84ce62',f2:'#79c359',fr:'#5ba848',r1:'#2c7a44',r2:'#27703e',g1:'#95de78',g2:'#8ad46d',s1:'#f4eedd',s2:'#d5c79c',w1:'#2f9fdc',w2:'#1c79bf',t1:'#1d5435',t2:'#296e48',t3:'#44945f',fl:'#f06898',fl2:'#ffb3cd',edge:'#143a29',tuft:'#3d8750'},
+  style:{tree:'pine', border:'stone', flower:1, rocks:1, tuft:0},
+  holes:[
+    [4,416,'1번 홀','제주 소나무 숲 사이로 완만하게 휘는 파4.',{d:[0,-1,-4,-6,-4,-1],BL:[[0.55,-1,5,4]]}],
+    [3,197,'2번 홀','197야드 파3. 바람과 그린 앞 벙커를 읽어야 한다.',{d:[0,0,2,2,1,0],B:[[-8,7,5,3.5,0.4],[8,7,5,3.5,-0.4]],g:[11,9.5]}],
+    [5,564,'3번 홀','564야드 파5. 오르내림이 이어지는 페어웨이.',{d:[0,1,4,6,4,1],BL:[[0.55,1,5.5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,414,'4번 홀','코스 난도 1위 홀. 페어웨이 벙커 두 개와 좁은 그린.',{d:[0,2,6,8,5,1],w:12,BL:[[0.52,-1,5,4],[0.62,1,5,4]],B:[[-8,7,5,3.5,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,425,'5번 홀','한라산을 등지고 치는 파4.',{d:[0,-1,-4,-6,-4,-1],BL:[[0.55,-1,5,4]],B:[[-8,7,5,3.5,0.4],[7,8,4.5,3,-0.4]]}],
+    [4,468,'6번 홀','468야드 긴 파4. 그린 왼쪽 벙커 주의.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]]}],
+    [3,177,'7번 홀','177야드 파3. 그린 앞 워터 해저드.',{d:[0,0,0,0,0,0],W:[[0,20,16,5,0]],B:[[-8,7,4.5,3.2,0.4],[8,7,4.5,3.2,-0.4]],g:[10,9]}],
+    [4,355,'8번 홀','짧은 파4. 화산암 돌담이 페어웨이를 옆에서 받친다.',{d:[0,-1,-3,-4,-3,-1],w:13}],
+    [5,554,'9번 홀','전반 마지막 파5. 그린 앞 오른쪽 벙커.',{d:[0,1,5,7,5,1],BL:[[0.55,1,5.5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,478,'10번 홀','후반을 여는 긴 파4. 내리막 티샷 뒤 오르막 어프로치.',{d:[0,-1,-4,-6,-4,-1],BL:[[0.55,-1,5.5,4]],B:[[-8,7,5,3.5,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,444,'11번 홀','제주 바다 방향으로 열린 파4.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5,4]],B:[[-8,7,5,3.5,0.4],[8,8,4.5,3,-0.4]]}],
+    [5,589,'12번 홀','코스 최장 589야드 파5. 두 개의 페어웨이 벙커를 넘어 3온 도전.',{d:[0,1,5,7,5,1],BL:[[0.5,1,5.5,4],[0.68,-1,5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]],w:13}],
+    [3,221,'13번 홀','221야드 장거리 파3. 그린 앞 계곡성 해저드.',{d:[0,0,0,0,0,0],W:[[0,18,18,5.5,0]],B:[[-8,7,5,3.5,0.4],[8,7,5,3.5,-0.4]]}],
+    [4,359,'14번 홀','짧은 파4. 그린 주변 화산석 벙커.',{d:[0,1,3,4,3,1],w:13,B:[[-8,7,4.5,3,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,423,'15번 홀','돌담을 따라 오르는 파4.',{d:[0,-1,-2,-2,-1,0],BL:[[0.55,-1,5,4]],B:[[-8,7,5,3.5,0.4],[7,7,4.5,3,-0.4]]}],
+    [4,384,'16번 홀','좁아지는 페어웨이와 그린 앞 벙커.',{d:[0,1,3,4,2,0],w:13,BL:[[0.55,1,4.5,3.5]],B:[[-8,7,4.5,3,0.4],[7,7,4.5,3,-0.4]]}],
+    [3,183,'17번 홀','183야드 파3. 코스에서 가장 쉬운 홀.',{d:[0,0,0,0,0,0],B:[[-8,7,5,3.5,0.4],[8,7,5,3.5,-0.4]],g:[11,9.5]}],
+    [5,574,'18번 홀','클럽하우스로 돌아오는 574야드 파5. 그린 앞 연못.',{d:[0,-1,-5,-8,-6,-2],W:[[0,22,20,6.5,0]],BL:[[0.55,-1,5.5,4]],B:[[-8,8,5,3.8,0.4],[8,8,4.5,3,-0.4]]}]
+  ]
+},
+/* ---------------------------------------------------------------- 7. ANYANG CC 안양컨트리클럽 (White 6,377) */
+{
+  id:'anyang', kr:'안양 컨트리클럽', en:'Anyang Country Club', loc:'경기 군포시',
+  sub:'국내 최초 회원제 코스(1968) · 화이트 티 6,377야드', par:72, yds:6377, teeName:'화이트 티',
+  sig:['17번 아일랜드 그린','4번 그린 앞 해저드','울창한 소나무'],
+  desc:'1968년 문을 연 한국 최초의 회원제 골프장. 소나무 숲과 계곡, 그린 앞 벙커가 특징이다.',
+  defW:12.5, defG:[10.5,9.3], acc:'#c9445f',
+  pal:{f1:'#86cf5e',f2:'#7bc455',fr:'#5dab46',r1:'#2c743b',r2:'#276b36',g1:'#97e074',g2:'#8cd569',s1:'#f6f0de',s2:'#d7c79b',w1:'#339adf',w2:'#1e76c0',t1:'#1b5431',t2:'#276f42',t3:'#3f955c',fl:'#e85a86',fl2:'#ffabbf',edge:'#123a23',tuft:'#3f8c4c'},
+  style:{tree:'pine', border:'forest', flower:1, tuft:0},
+  holes:[
+    [4,382,'1번 홀','오른쪽 벙커를 피해 왼쪽 페어웨이로. 오르막 어프로치.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5,4]]}],
+    [4,361,'2번 홀','소나무 숲 사이 완만한 파4.',{d:[0,-1,-3,-4,-2,0],BL:[[0.55,-1,4.5,3.5]]}],
+    [4,385,'3번 홀','왼쪽 OB와 슬라이스 주의. 티샷 난도가 높다.',{d:[0,1,4,6,4,1],w:12,BL:[[0.55,-1,4.5,4]]}],
+    [3,143,'4번 홀','그린 앞 해저드가 부담스러운 파3.',{d:[0,0,0,0,0,0],W:[[0,18,14,4.5,0]],B:[[-8,-7,4,2.8,0.3],[8,-6,4,2.8,-0.3]],g:[10,9],w:13}],
+    [4,351,'5번 홀','오른쪽으로 휘는 도그레그. 오른쪽은 계곡.',{d:[0,2,7,10,8,4],BL:[[0.58,1,4.5,3.5]]}],
+    [5,478,'6번 홀','좌우로 넓지만 경사가 많은 그린. 3퍼트 주의.',{d:[0,1,3,4,2,0],BL:[[0.55,1,5,4]],g:[13,10.5]}],
+    [4,359,'7번 홀','좌우 나무가 들어와 좁아 보이는 페어웨이.',{d:[0,-1,-3,-4,-2,0],w:10.5,BL:[[0.55,-1,4.5,3.5]]}],
+    [3,176,'8번 홀','그린 바로 앞 벙커가 지키는 파3.',{d:[0,0,0,0,0,0],B:[[0,10,5.5,3,0],[-8,6,4,2.8,0.4],[8,6,4,2.8,-0.4]]}],
+    [5,556,'9번 홀','전반 마지막 556야드 파5. 3온을 노려볼 수 있다.',{d:[0,1,4,5,3,1],BL:[[0.5,1,5,4],[0.68,-1,4.5,3.5]],w:13}],
+    [5,558,'10번 홀','후반을 여는 긴 파5.',{d:[0,-1,-4,-6,-4,-1],BL:[[0.55,-1,5,4]]}],
+    [4,406,'11번 홀','400야드가 넘는 긴 파4. 오른쪽 나무숲 주의, 좌측 공략.',{d:[0,1,4,5,3,1],w:12,BL:[[0.55,1,4.5,3.5]]}],
+    [4,353,'12번 홀','그린 좌측 벙커를 향해 티샷.',{d:[0,2,6,8,5,1],BL:[[0.58,1,4.5,3.5]]}],
+    [3,174,'13번 홀','조경이 아름다운 파3.',{d:[0,0,0,0,0,0],g:[10.5,9]}],
+    [4,381,'14번 홀','페어웨이 벙커를 넘어 그린 왼쪽으로.',{d:[0,1,3,4,2,0],BL:[[0.55,1,4.5,3.5]]}],
+    [4,334,'15번 홀','짧은 파4. 슬라이스 주의.',{d:[0,-2,-6,-8,-5,-1],w:13,BL:[[0.55,-1,4.5,3.5]],B:[[-8,7,4,2.8,0.4],[7,7,4,2.8,-0.4]]}],
+    [5,490,'16번 홀','티박스 시야가 좁지만 실제 공간은 넓은 파5.',{d:[0,-1,-3,-4,-2,0],BL:[[0.55,-1,5,4]]}],
+    [3,139,'17번 홀','해저드에 둘러싸인 아일랜드 그린. 그린 앞 벙커 주의.',{d:[0,0,0,0,0,0],island:1,B:[[-7,8,3.5,2.2,0.4]],g:[10,8.5],w:12}],
+    [4,351,'18번 홀','오른쪽 벙커와 우측 도그레그. 마지막 홀.',{d:[0,2,6,9,7,3],w:12,BL:[[0.55,1,4.5,3.5]]}]
+  ]
+},
+/* ---------------------------------------------------------------- 8. PINEHURST NO. 2 (Blue 6,961) */
+{
+  id:'pinehurst', kr:'파인허스트 No.2', en:'Pinehurst Resort — Course No. 2', loc:'미국 노스캐롤라이나 파인허스트',
+  sub:'US오픈 개최 · 블루 티 6,961야드', par:72, yds:6961, teeName:'블루 티',
+  sig:['크라운 그린','와이어그래스 러프','소나무 숲'],
+  desc:'도널드 로스의 걸작. 러프 대신 모래 언덕과 와이어그래스, 돔처럼 솟은 크라운 그린이 유명하다.',
+  defW:16, defG:[12.5,11], acc:'#8a7a4a',
+  pal:{f1:'#8bc861',f2:'#80bd57',fr:'#69a54c',r1:'#96a060',r2:'#8d975a',g1:'#9cdb7a',g2:'#91d16f',s1:'#f6eed6',s2:'#d8c697',w1:'#3a97d2',w2:'#2474ad',t1:'#204b2d',t2:'#2c633a',t3:'#4a8751',fl:null,fl2:null,edge:'#7a6a48',tuft:'#e6d6a8'},
+  style:{tree:'pine', border:'sand', flower:0, tuft:1, wire:1},
+  holes:[
+    [4,393,'1번 홀','크라운 그린을 향한 첫 티샷. 그린 왼쪽 벙커.',{d:[0,1,2,2,1,0],BL:[[0.55,1,4.5,3.5]],B:[[-9,8,4.5,3,0.4]]}],
+    [4,439,'2번 홀','439야드 파4. 오른쪽 벙커와 왼쪽 러프.',{d:[0,-1,-3,-4,-2,0],BL:[[0.5,-1,4.5,3.5]],B:[[8,8,4.5,3,-0.4],[-9,7,4,2.8,0.4]]}],
+    [4,350,'3번 홀','짧은 파4. 그린 앞 벙커와 크라운 그린.',{d:[0,1,3,4,2,0],B:[[-9,7,4,2.8,0.4]]}],
+    [4,474,'4번 홀','474야드 긴 파4. 페어웨이 오른쪽 벙커.',{d:[0,1,3,4,2,0],w:14,BL:[[0.55,1,5,4]],B:[[8,8,4.5,3,-0.4]]}],
+    [5,508,'5번 홀','파5. 페어웨이를 가로지르는 벙커 라인.',{d:[0,-1,-4,-5,-3,-1],BL:[[0.55,0,4.5,3.5]],B:[[-9,8,4.5,3,0.4],[8,8,4.5,3,-0.4]]}],
+    [3,203,'6번 홀','203야드 파3. 앞뒤 벙커.',{d:[0,0,0,0,0,0],B:[[-9,7,4,3,0.4],[9,7,4,3,-0.4]]}],
+    [4,393,'7번 홀','오른쪽 벙커를 피해 페어웨이 중앙으로.',{d:[0,1,2,2,1,0],BL:[[0.55,1,4.5,3.5]],B:[[8,8,4,2.8,-0.4]]}],
+    [5,469,'8번 홀','파5. 그린 앞 왼쪽 벙커.',{d:[0,-1,-3,-4,-2,0],B:[[-9,8,4.5,3,0.4]]}],
+    [3,174,'9번 홀','전반 마지막 파3. 앞뒤 벙커와 크라운 그린.',{d:[0,0,0,0,0,0],B:[[-8,7,4,2.8,0.4],[8,7,4,2.8,-0.4]]}],
+    [5,580,'10번 홀','580야드 파5. 페어웨이 벙커 2개.',{d:[0,1,4,5,3,1],BL:[[0.5,1,5,4],[0.68,-1,4.5,3.5]],B:[[-9,8,4.5,3,0.4],[8,8,4.5,3,-0.4]]}],
+    [4,455,'11번 홀','긴 파4. 오른쪽 벙커와 페어웨이 경사.',{d:[0,-1,-3,-4,-2,0],BL:[[0.55,1,4.5,3.5]],B:[[8,8,4.5,3,-0.4]]}],
+    [4,419,'12번 홀','419야드 파4. 왼쪽 페어웨이 벙커.',{d:[0,1,3,4,2,0],BL:[[0.5,-1,4.5,3.5]],B:[[-9,7,4,2.8,0.4]]}],
+    [4,375,'13번 홀','양쪽 벙커 사이 그린.',{d:[0,-1,-2,-2,-1,0],B:[[-8,8,4,2.8,0.4],[8,8,4,2.8,-0.4]]}],
+    [4,433,'14번 홀','433야드 파4. 페어웨이 오른쪽 벙커.',{d:[0,1,3,4,2,0],w:14,BL:[[0.55,1,5,4]],B:[[8,8,4.5,3,-0.4]]}],
+    [3,183,'15번 홀','183야드 파3.',{d:[0,0,0,0,0,0],B:[[-8,7,4,2.8,0.4],[8,7,4,2.8,-0.4]]}],
+    [5,513,'16번 홀','513야드 파5. 페어웨이 크로스 벙커.',{d:[0,-1,-3,-4,-2,0],BL:[[0.55,0,4.5,3.5]],B:[[-9,8,4.5,3,0.4],[8,8,4.5,3,-0.4]]}],
+    [3,185,'17번 홀','185야드 파3. 앞뒤 벙커와 크라운 그린.',{d:[0,0,0,0,0,0],B:[[-8,7,4,2.8,0.4],[8,7,4,2.8,-0.4]]}],
+    [4,415,'18번 홀','클럽하우스로 향하는 마지막 파4. 양쪽 벙커와 크라운 그린.',{d:[0,1,3,4,2,0],BL:[[0.55,1,4.5,3.5]],B:[[-9,7,4,2.8,0.4],[8,8,4.5,3,-0.4]]}]
+  ]
+}
+];
+
+</script>
+<script>
+/* ============================================================
+   GOLF ENGINE — 실측 야드 좌표계(1단위 = 1야드) · 카메라 추적 · 슬링샷
+   ============================================================ */
+(function(){
+'use strict';
+const W=120, BALL_R=0.9, CUP_R=1.5, VIEW_W=78, TS=6, KA=0.30, TAU=Math.PI*2;
+const TFRIC={ tee:{a:32,k:.85}, fairway:{a:30,k:.8}, green:{a:24,k:.75}, rough:{a:95,k:1.9}, bunker:{a:200,k:3.2} };
+const CLUBS=[
+  {id:'dr', nm:'드라이버', bg:'DR', v:150, T:2.0, keep:.42, gamma:1.0},
+  {id:'ir', nm:'아이언',   bg:'IR', v:112, T:2.2, keep:.38, gamma:1.0},
+  {id:'wd', nm:'웨지',     bg:'WE', v:58,  T:2.9, keep:.28, gamma:1.0},
+  {id:'pt', nm:'퍼터',     bg:'PT', v:62,  T:0,   keep:1,   gamma:1.25, roll:1}
+];
+const COLORS=[
+  {key:'white', nm:'화이트',  fill:'#ffffff', ring:'#233c2b'},
+  {key:'yellow',nm:'옐로우',  fill:'#ffd84a', ring:'#6b5200'},
+  {key:'sky',   nm:'스카이',  fill:'#5cc8ff', ring:'#0d4c6b'},
+  {key:'coral', nm:'코랄핑크',fill:'#ff8593', ring:'#7a1f2c'}
+];
+const COURSES = (typeof window!=='undefined' && window.GOLF_COURSES) ? window.GOLF_COURSES : [];
+const MAX_ROOM = 4;
+const STATIC = !!(typeof window!=='undefined' && window.GOLF_STATIC);
+
+/* ---------------- utils ---------------- */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+/* ---------------- haptics ---------------- */
+function nowMs(){ return (typeof performance!=='undefined' && performance.now) ? performance.now() : Date.now(); }
+function haptic(pattern){
+  try{
+    if(typeof navigator!=='undefined' && typeof navigator.vibrate==='function'){ navigator.vibrate(pattern); return true; }
+  }catch(e){}
+  return false;
+}
+function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const store={
+  get(k){try{const v=localStorage.getItem(k);return v===null?undefined:v;}catch(e){return undefined;}},
+  set(k,v){try{localStorage.setItem(k,String(v));}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+const storeSession={
+  get(k){try{return sessionStorage.getItem(k)||'';}catch(e){return '';}},
+  set(k,v){try{sessionStorage.setItem(k,String(v));}catch(e){}}
+};
+function byId(id){for(const c of COURSES) if(c.id===id) return c; return null;}
+function sumArr(a){let s=0;for(const v of a) if(v!=null) s+=v; return s;}
+function relStr(v){return v===0?'E':(v>0?'+'+v:String(v));}
+function scoreWord(diff){
+  if(diff<=-3) return '알바트로스!'; if(diff===-2) return '이글!'; if(diff===-1) return '버디!';
+  if(diff===0) return '파!'; if(diff===1) return '보기'; if(diff===2) return '더블보기'; if(diff===3) return '트리플보기'; return '='+diff;
+}
+function rollDist(v,a,k){ if(v<=0) return 0; return (v/k) - (a/(k*k))*Math.log(1 + k*v/a); }
+function clubMaxYd(i){
+  const c=CLUBS[i];
+  if(c.roll){ const f=TFRIC.green; return rollDist(c.v, f.a, f.k); }
+  const carry=c.v*(1-Math.exp(-KA*c.T))/KA;
+  const land=c.v*Math.exp(-KA*c.T)*c.keep;
+  return carry + rollDist(land, TFRIC.fairway.a, TFRIC.fairway.k);
+}
+
+/* ---------------- geometry ---------------- */
+function ell(x,y,e){
+  const c=Math.cos(e.rot||0), s=Math.sin(e.rot||0);
+  const dx=x-e.x, dy=y-e.y;
+  const lx=dx*c+dy*s, ly=-dx*s+dy*c;
+  return (lx*lx)/(e.rx*e.rx)+(ly*ly)/(e.ry*e.ry)<=1;
+}
+function sampleArr(arr,t){
+  if(arr.length===1) return arr[0];
+  const f=t*(arr.length-1), i=Math.min(arr.length-2,Math.floor(f)), u=f-i;
+  return arr[i]+(arr[i+1]-arr[i])*u;
+}
+function polyLen(pts){let L=0;for(let i=1;i<pts.length;i++) L+=Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y); return L;}
+function inFairway(h,x,y,pad){
+  const pts=h.pts, ws=h.ws, pd=pad||0;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1], b=pts[i]; const dx=b.x-a.x, dy=b.y-a.y; const L2=dx*dx+dy*dy||1;
+    let t=((x-a.x)*dx+(y-a.y)*dy)/L2; t=t<0?0:t>1?1:t;
+    const px=a.x+dx*t, py=a.y+dy*t; const w=(ws[i-1]+(ws[i]-ws[i-1])*t)+pd;
+    const ddx=x-px, ddy=y-py; if(ddx*ddx+ddy*ddy<=w*w) return true;
+  }
+  return false;
+}
+function terrainAt(h,x,y){
+  if(h.coast==='L' && x<15) return 'water';
+  if(h.coast==='R' && x>W-15) return 'water';
+  if(ell(x,y,h.green)) return 'green';
+  for(let i=0;i<h.waters.length;i++) if(ell(x,y,h.waters[i])) return 'water';
+  for(let i=0;i<h.bunkers.length;i++) if(ell(x,y,h.bunkers[i])) return 'bunker';
+  for(let i=0;i<h.pots.length;i++){ const p=h.pots[i], dx=x-p.x, dy=y-p.y; if(dx*dx+dy*dy<=p.r*p.r) return 'bunker'; }
+  if(ell(x,y,h.teeArea)) return 'tee';
+  if(inFairway(h,x,y,0)) return 'fairway';
+  return 'rough';
+}
+function obAt(h,x,y){ return x<3 || x>W-3 || y<3 || y>h.H-3; }
+
+function buildHole(course, idx){
+  const rec = course.holes[idx];
+  const par=rec[0], yds=rec[1], nm=rec[2], desc=rec[3], o=rec[4]||{};
+  const rng = mulberry(hashStr(course.id+':'+idx+':build'));
+  const ut=[0,.18,.38,.58,.78,.9,1];
+  const dRaw = o.d || [0,0];
+  const lat = ut.map(t=>sampleArr(dRaw,t));
+  // 옆오프셋은 '야드' 단위. 원본 좌표계(세로 100)에서의 비율로 바꿔 스케일 후에도 야드 값이 유지되게 한다.
+  const rawPts = ut.map((t,i)=>({x: lat[i]*100/yds, y:-t*100}));
+  const s = yds/polyLen(rawPts);
+  const teeY = 70 + 100*s;
+  const H = Math.ceil(teeY + 48);
+  const pts = ut.map((t,i)=>({x: 60 + rawPts[i].x*s, y: teeY - t*100*s}));
+  const gw = o.g || course.defG || [11,9.5];
+  const w = o.w || course.defW || 14;
+  const ws = pts.map((p,i)=>{
+    if(i<4) return w;
+    if(i===4) return Math.max(w*0.9, gw[0]+2);
+    if(i===5) return gw[0]+1.5;
+    return gw[0]*0.92;
+  });
+  const tee = {x:pts[0].x, y:pts[0].y};
+  const cup = {x:pts[6].x, y:pts[6].y};
+  const green = {x:cup.x, y:cup.y, rx:gw[0], ry:gw[1], rot:0};
+  const teeArea = {x:tee.x, y:tee.y, rx:Math.max(5.5, w*0.42), ry:3.1, rot:0};
+  const total = polyLen(pts);
+
+  function pathAt(t){
+    t=clamp(t,0,1);
+    const target=t*total; let acc=0;
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1], b=pts[i], d=Math.hypot(b.x-a.x,b.y-a.y)||1;
+      if(acc+d>=target || i===pts.length-1){
+        const u=clamp((target-acc)/d,0,1);
+        const tx=(b.x-a.x)/d, ty=(b.y-a.y)/d;
+        return {x:a.x+(b.x-a.x)*u, y:a.y+(b.y-a.y)*u, tx, ty, nx:-ty, ny:tx, w:ws[i-1]+(ws[i]-ws[i-1])*u};
+      }
+      acc+=d;
+    }
+    return {x:pts[0].x,y:pts[0].y,tx:0,ty:-1,nx:1,ny:0,w:ws[0]};
+  }
+
+  const h={course, idx, par, yds, nm, desc, H, pts, ws, tee, cup, green, teeArea, pathAt,
+    bunkers:[], waters:[], pots:[], trees:[], decor:[], flowers:[], islandWater:null,
+    coast:o.coast||null, road:!!o.road, nt:!!o.nt || !course.style.tree, total};
+
+  const clampE=(e)=>{ e.x=clamp(e.x, 7, W-7); e.y=clamp(e.y, 7, H-7); return e; };
+
+  if(o.island){ h.islandWater = clampE({x:green.x, y:green.y, rx:green.rx+15, ry:green.ry+13, rot:0}); h.waters.push(h.islandWater); }
+  if(o.W) for(const a of o.W) h.waters.push(clampE({x:green.x+a[0], y:green.y+a[1], rx:a[2], ry:a[3], rot:a[4]||0}));
+  if(o.WL) for(const a of o.WL){
+    const p=pathAt(a[0]), off=a[3]||0;
+    h.waters.push(clampE({x:p.x+p.nx*off, y:p.y+p.ny*off, rx:a[1], ry:a[2], rot:Math.atan2(p.ny,p.nx)}));
+  }
+  if(o.B) for(const a of o.B) h.bunkers.push(clampE({x:green.x+a[0], y:green.y+a[1], rx:a[2], ry:a[3], rot:a[4]||0}));
+  else if(o.B===undefined && !o.island){
+    h.bunkers.push(clampE({x:green.x-gw[0]*0.82, y:green.y+gw[1]*0.7, rx:4.2, ry:2.9, rot:0.45}));
+    h.bunkers.push(clampE({x:green.x+gw[0]*0.85, y:green.y+gw[1]*0.72, rx:4.2, ry:2.9, rot:-0.45}));
+  }
+  if(o.BL) for(const a of o.BL){
+    const p=pathAt(a[0]), side=a[1];
+    const off=side*(p.w + a[2]*0.2);
+    h.bunkers.push(clampE({x:p.x+p.nx*off, y:p.y+p.ny*off, rx:a[2], ry:a[3], rot:Math.atan2(p.ny,p.nx)}));
+  }
+  if(o.pot) for(const a of o.pot) h.pots.push({x:clamp(green.x+a[0],6,W-6), y:clamp(green.y+a[1],6,H-6), r:a[2]});
+
+  // ---- trees ----
+  const st=course.style;
+  function tryTree(x,y,prox){
+    if(x<4.6||x>W-4.6||y<5||y>H-5) return;
+    const dxg=x-green.x, dyg=y-green.y; if(dxg*dxg+dyg*dyg < (green.rx+3)*(green.rx+3)) return;
+    if(Math.hypot(x-tee.x,y-tee.y) < 8) return;
+    if(terrainAt(h,x,y)!=='rough') return;
+    if(inFairway(h,x,y, 2.0)) return;
+    for(let i=0;i<h.trees.length;i++){ const t=h.trees[i]; if(Math.hypot(t.x-x,t.y-y) < (prox||4.2)) return; }
+    h.trees.push({x, y, r:1.25+rng()*0.55, cr:2.6+rng()*2.3});
+  }
+  if(!h.nt){
+    const dense = st.dense?1.25:1;
+    const step=3.0;
+    for(let d=5; d<total-3; d+=step){
+      const p=pathAt(d/total);
+      for(const side of [-1,1]){
+        if(rng() > 0.70*dense) continue;
+        const off = p.w + 2.4 + rng()*9.2;
+        tryTree(p.x + p.nx*side*off + (rng()-.5)*2, p.y + p.ny*side*off + (rng()-.5)*2);
+      }
+    }
+    const tries=Math.round(85*dense);
+    for(let i=0;i<tries;i++) tryTree(5+rng()*(W-10), 8+rng()*(H-16), 3.6);
+  }
+  // ---- flowers / bushes / rocks / tufts / gorse ----
+  function tryDeco(list, x, y, r, extra){
+    if(x<5||x>W-5||y<5||y>H-5) return;
+    if(terrainAt(h,x,y)!=='rough') return;
+    if(inFairway(h,x,y, 1.0)) return;
+    list.push(Object.assign({x,y,r}, extra||{}));
+  }
+  if(st.flower){
+    const nf=Math.round(10+rng()*6);
+    for(let i=0;i<nf;i++){
+      const a=rng()*TAU, rr=1 + rng()*0.4;
+      const x=green.x+Math.cos(a)*(green.rx+3.2)*rr, y=green.y+Math.sin(a)*(green.ry+3.2)*rr;
+      if(terrainAt(h,x,y)==='rough' && !inFairway(h,x,y,1)) h.flowers.push({x,y,r:1.05+rng()*1.05,c:rng()<.5?0:1});
+    }
+    for(let d=8; d<total-6; d+=6.5){
+      if(rng()<0.42){
+        const p=pathAt(d/total), side=rng()<.5?-1:1;
+        const off=p.w+1.4+rng()*2.8;
+        const x=p.x+p.nx*side*off, y=p.y+p.ny*side*off;
+        if(terrainAt(h,x,y)==='rough' && !inFairway(h,x,y,0.8)) h.flowers.push({x,y,r:.85+rng()*.85,c:rng()<.5?0:1});
+      }
+    }
+  }
+  if(st.gorse){ for(let i=0;i<110;i++) tryDeco(h.decor, 5+rng()*(W-10), 8+rng()*(H-16), 1.2+rng()*1.3, {t:'gorse'}); }
+  if(st.rocks){ for(let i=0;i<80;i++) tryDeco(h.decor, 5+rng()*(W-10), 8+rng()*(H-16), .7+rng()*.9, {t:'rock'}); }
+  if(st.tuft){ for(let i=0;i<200;i++) tryDeco(h.decor, 5+rng()*(W-10), 8+rng()*(H-16), 1.0+rng()*1.1, {t:'tuft'}); }
+
+  return h;
+}
+
+/* ---------------- terrain pre-render ---------------- */
+function capsulePath(pts, ws, pad){
+  const p=new Path2D();
+  for(let i=0;i<pts.length;i++){
+    const w=ws[i]+(pad||0), pt=pts[i];
+    p.moveTo(pt.x+w, pt.y); p.arc(pt.x, pt.y, w, 0, TAU, false); p.closePath();
+  }
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1], wa=ws[i]+(pad||0), wb=ws[i+1]+(pad||0);
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+    p.moveTo(a.x+nx*wa, a.y+ny*wa);
+    p.lineTo(a.x-nx*wa, a.y-ny*wa);
+    p.lineTo(b.x-nx*wb, b.y-ny*wb);
+    p.lineTo(b.x+nx*wb, b.y+ny*wb);
+    p.closePath();
+  }
+  return p;
+}
+function ellPath(x,e){
+  x.beginPath(); x.ellipse(e.x,e.y,e.rx,e.ry,e.rot||0,0,TAU);
+}
+function drawTreeShape(x,t,pal,kind){
+  x.globalAlpha=.22; x.fillStyle='#000';
+  x.beginPath(); x.ellipse(t.x+1.0, t.y+1.2, t.cr*1.0, t.cr*.62, 0, 0, TAU); x.fill();
+  x.globalAlpha=1;
+  if(kind==='pine'){
+    x.fillStyle=pal.t1; x.beginPath(); x.arc(t.x, t.y, t.cr, 0, TAU); x.fill();
+    x.fillStyle=pal.t2; x.beginPath(); x.arc(t.x-t.cr*.26, t.y-t.cr*.28, t.cr*.66, 0, TAU); x.fill();
+    x.beginPath(); x.arc(t.x+t.cr*.36, t.y+t.cr*.14, t.cr*.52, 0, TAU); x.fill();
+    x.globalAlpha=.75; x.fillStyle=pal.t3; x.beginPath(); x.arc(t.x-t.cr*.34, t.y-t.cr*.38, t.cr*.34, 0, TAU); x.fill(); x.globalAlpha=1;
+  } else if(kind==='cypress'){
+    x.fillStyle=pal.t1; x.beginPath(); x.ellipse(t.x, t.y, t.cr*.72, t.cr*1.08, 0, 0, TAU); x.fill();
+    x.fillStyle=pal.t2; x.beginPath(); x.ellipse(t.x-t.cr*.17, t.y-t.cr*.2, t.cr*.5, t.cr*.8, 0, 0, TAU); x.fill();
+    x.globalAlpha=.7; x.fillStyle=pal.t3; x.beginPath(); x.ellipse(t.x-t.cr*.24, t.y-t.cr*.34, t.cr*.24, t.cr*.42, 0, 0, TAU); x.fill(); x.globalAlpha=1;
+  } else {
+    x.fillStyle=pal.t1; x.beginPath(); x.arc(t.x, t.y, t.cr, 0, TAU); x.fill();
+    x.fillStyle=pal.t2; x.beginPath(); x.arc(t.x-t.cr*.2, t.y-t.cr*.24, t.cr*.8, 0, TAU); x.fill();
+    x.beginPath(); x.arc(t.x+t.cr*.42, t.y+t.cr*.16, t.cr*.6, 0, TAU); x.fill();
+    x.globalAlpha=.72; x.fillStyle=pal.t3; x.beginPath(); x.arc(t.x-t.cr*.32, t.y-t.cr*.36, t.cr*.42, 0, TAU); x.fill(); x.globalAlpha=1;
+  }
+  x.fillStyle='rgba(58,40,22,.5)'; x.beginPath(); x.arc(t.x, t.y, Math.max(.5,t.cr*.13), 0, TAU); x.fill();
+}
+function renderTerrain(h){
+  const c=document.createElement('canvas');
+  const TW=Math.round(W*TS), TH=Math.round(h.H*TS);
+  c.width=TW; c.height=TH;
+  const x=c.getContext('2d');
+  const pal=h.course.pal, st=h.course.style;
+  const rng=mulberry(hashStr(h.course.id+':'+h.idx+':terr'));
+  x.scale(TS,TS);
+  // 1. rough
+  x.fillStyle=pal.r1; x.fillRect(0,0,W,h.H);
+  x.fillStyle=pal.r2; x.globalAlpha=.32;
+  for(let y=0;y<h.H;y+=8) x.fillRect(0,y,W,4);
+  x.globalAlpha=1;
+  const specks=Math.round(h.H*2.4);
+  for(let i=0;i<specks;i++){
+    const px=rng()*W, py=rng()*h.H, r=.3+rng()*.85;
+    x.globalAlpha=.08+rng()*.09; x.fillStyle=rng()<.5?pal.r2:pal.fr;
+    x.beginPath(); x.arc(px,py,r,0,TAU); x.fill();
+  }
+  x.globalAlpha=1;
+  if(st.wire){ // Pinehurst waste patches
+    for(let i=0;i<70;i++){
+      const px=rng()*W, py=rng()*h.H, rx=4+rng()*9, ry=2.5+rng()*5, rot=rng()*3;
+      if(terrainAt(h,px,py)!=='rough'||inFairway(h,px,py,1)) continue;
+      x.globalAlpha=.5; x.fillStyle=pal.s1; ellPath(x,{x:px,y:py,rx,ry,rot}); x.fill();
+      x.globalAlpha=.22; x.fillStyle=pal.s2; ellPath(x,{x:px+1,y:py+1.2,rx:rx*.8,ry:ry*.6,rot}); x.fill();
+    }
+    x.globalAlpha=1;
+  }
+  // 2. border
+  drawBorder(x,h,pal,st,rng);
+  // 3. coast
+  if(h.coast) drawCoast(x,h,pal);
+  // 4. road (Road Hole)
+  if(h.road){
+    const ry=h.cup.y-19;
+    x.fillStyle='#6f6b63'; x.fillRect(0,ry,W,7);
+    x.strokeStyle='#e4dfcf'; x.lineWidth=.45; x.beginPath(); x.moveTo(0,ry+0.3); x.lineTo(W,ry+0.3); x.moveTo(0,ry+6.7); x.lineTo(W,ry+6.7); x.stroke();
+    x.strokeStyle='rgba(255,255,255,.75)'; x.lineWidth=.4; x.setLineDash([2.2,2.6]); x.beginPath(); x.moveTo(0,ry+3.5); x.lineTo(W,ry+3.5); x.stroke(); x.setLineDash([]);
+  }
+  // 5. fairway
+  const outer=capsulePath(h.pts,h.ws,1.9), inner=capsulePath(h.pts,h.ws,0);
+  x.fillStyle=pal.fr; x.fill(outer);
+  x.save(); x.clip(inner);
+  x.fillStyle=pal.f1; x.fillRect(0,0,W,h.H);
+  x.fillStyle=pal.f2;
+  for(let bx=0;bx<W;bx+=10) x.fillRect(bx,0,5,h.H);
+  x.restore();
+  // 6. island water ring (under the green)
+  if(h.islandWater){
+    const e=h.islandWater;
+    const g=x.createLinearGradient(e.x-e.rx,e.y-e.ry,e.x+e.rx,e.y+e.ry);
+    g.addColorStop(0,pal.w1); g.addColorStop(1,pal.w2);
+    x.fillStyle=g; ellPath(x,e); x.fill();
+    x.strokeStyle='rgba(255,255,255,.4)'; x.lineWidth=.4; ellPath(x,e); x.stroke();
+  }
+  // 7. bunkers
+  for(const e of h.bunkers){
+    ellPath(x,e); x.fillStyle=pal.s1; x.fill();
+    x.save(); ellPath(x,e); x.clip();
+    x.fillStyle=pal.s2; x.globalAlpha=.55;
+    x.beginPath(); x.ellipse(e.x+(e.rx*.12), e.y+(e.ry*.5), e.rx, e.ry*.55, e.rot||0, 0, TAU); x.fill();
+    x.globalAlpha=.35; x.fillStyle='#fff';
+    x.beginPath(); x.ellipse(e.x-(e.rx*.22), e.y-(e.ry*.55), e.rx*.7, e.ry*.35, e.rot||0, 0, TAU); x.fill();
+    x.globalAlpha=1;
+    for(let i=0;i<10;i++){
+      const a=rng()*TAU, rr=Math.sqrt(rng())*.85;
+      const lx=Math.cos(a)*e.rx*rr, ly=Math.sin(a)*e.ry*rr, c=Math.cos(e.rot||0), s=Math.sin(e.rot||0);
+      x.globalAlpha=.22; x.fillStyle=pal.s2; x.beginPath(); x.arc(e.x+lx*c-ly*s, e.y+lx*s+ly*c, .18+rng()*.22, 0, TAU); x.fill();
+    }
+    x.globalAlpha=1; x.restore();
+    ellPath(x,e); x.strokeStyle=pal.s2; x.lineWidth=.55; x.stroke();
+  }
+  // 9. pot bunkers
+  for(const p of h.pots){
+    x.beginPath(); x.arc(p.x,p.y,p.r*1.22,0,TAU); x.fillStyle='rgba(80,60,30,.35)'; x.fill();
+    x.beginPath(); x.arc(p.x,p.y,p.r,0,TAU); x.fillStyle=pal.s1; x.fill();
+    x.strokeStyle=pal.s2; x.lineWidth=.5; x.stroke();
+    x.beginPath(); x.arc(p.x+p.r*.12,p.y+p.r*.16,p.r*.66,0,TAU); x.fillStyle='rgba(120,95,50,.3)'; x.fill();
+  }
+  // 10. water hazards
+  for(const e of h.waters){
+    if(e===h.islandWater) continue;
+    const g=x.createLinearGradient(e.x-e.rx, e.y-e.ry, e.x+e.rx, e.y+e.ry);
+    g.addColorStop(0,pal.w1); g.addColorStop(1,pal.w2);
+    x.fillStyle=g; ellPath(x,e); x.fill();
+    x.save(); ellPath(x,e); x.clip();
+    x.strokeStyle='rgba(255,255,255,.28)'; x.lineWidth=.35;
+    for(let i=0;i<4;i++){
+      const wy=e.y-e.ry*.7+i*(e.ry*1.4/4)+(rng()-.5);
+      x.beginPath(); x.moveTo(e.x-e.rx, wy);
+      for(let k=-4;k<=4;k++) x.lineTo(e.x+k*e.rx/4, wy+Math.sin(k*1.3+i)*1.1);
+      x.stroke();
+    }
+    x.restore();
+    ellPath(x,e); x.strokeStyle='rgba(12,55,95,.5)'; x.lineWidth=.6; x.stroke();
+  }
+  // 9b. green (물·벙커 위에 그려 그린 경계를 깔끔하게)
+  ellPath(x,{x:h.green.x,y:h.green.y,rx:h.green.rx+1.7,ry:h.green.ry+1.7}); x.fillStyle=pal.fr; x.fill();
+  ellPath(x,h.green); x.fillStyle=pal.g1; x.fill();
+  x.save(); ellPath(x,h.green); x.clip();
+  x.fillStyle=pal.g2;
+  for(let by=h.green.y-h.green.ry; by<h.green.y+h.green.ry; by+=2.8) x.fillRect(h.green.x-h.green.rx, by, h.green.rx*2, 1.4);
+  x.restore();
+  ellPath(x,h.green); x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=.3; x.stroke();
+  // 11. tee box
+  const tw=Math.max(11, Math.min(h.ws[0]*0.9, 16));
+  const tx0=h.tee.x-tw/2, ty0=h.tee.y-2.7;
+  x.beginPath(); if(x.roundRect) x.roundRect(tx0,ty0,tw,5.4,1.4); else x.rect(tx0,ty0,tw,5.4);
+  x.fillStyle=pal.f2; x.fill(); x.strokeStyle='rgba(255,255,255,.5)'; x.lineWidth=.35; x.stroke();
+  for(const side of [-1,1]){
+    x.beginPath(); x.arc(h.tee.x+side*(tw/2-1.3), h.tee.y+1.9, .5, 0, TAU); x.fillStyle='#fff'; x.fill();
+    x.strokeStyle='rgba(0,0,0,.45)'; x.lineWidth=.18; x.stroke();
+  }
+  // 12. decor
+  for(const d of h.decor){
+    if(d.t==='tuft'){
+      x.strokeStyle=pal.tuft; x.lineWidth=.3; x.lineCap='round';
+      for(let k=-2;k<=2;k++){ x.beginPath(); x.moveTo(d.x,d.y); x.lineTo(d.x+k*d.r*.42, d.y-d.r*(1-Math.abs(k)*.16)); x.stroke(); }
+    } else if(d.t==='gorse'){
+      x.fillStyle=pal.t1; x.beginPath(); x.arc(d.x,d.y,d.r,0,TAU); x.fill();
+      x.fillStyle=pal.t3;
+      for(let k=0;k<4;k++){ x.beginPath(); x.arc(d.x+(rng()-.5)*d.r*1.1, d.y-d.r*.4+(rng()-.5)*d.r*.8, d.r*.26, 0, TAU); x.fill(); }
+    } else if(d.t==='rock'){
+      x.fillStyle='#4b514d'; x.beginPath(); x.ellipse(d.x,d.y,d.r,d.r*.75,rng()*3,0,TAU); x.fill();
+      x.fillStyle='rgba(255,255,255,.18)'; x.beginPath(); x.ellipse(d.x-d.r*.25,d.y-d.r*.25,d.r*.5,d.r*.3,0,0,TAU); x.fill();
+    }
+  }
+  // 13. flowers
+  for(const f of h.flowers){
+    x.fillStyle='#2c7a40'; x.beginPath(); x.arc(f.x,f.y,f.r+.5,0,TAU); x.fill();
+    x.fillStyle=f.c?pal.fl2:pal.fl; x.beginPath(); x.arc(f.x,f.y,f.r,0,TAU); x.fill();
+    x.fillStyle=f.c?pal.fl:pal.fl2;
+    for(let k=0;k<3;k++){ const a=k*2.1+f.x; x.beginPath(); x.arc(f.x+Math.cos(a)*f.r*.45, f.y+Math.sin(a)*f.r*.45, f.r*.3, 0, TAU); x.fill(); }
+  }
+  // 14. trees
+  const kind=st.tree||'oak';
+  for(const t of h.trees) drawTreeShape(x,t,pal,kind);
+
+  return c;
+}
+function drawBorder(x,h,pal,st,rng){
+  const b=st.border;
+  if(b==='forest'){
+    x.fillStyle=pal.edge;
+    x.fillRect(0,0,4.2,h.H); x.fillRect(W-4.2,0,4.2,h.H); x.fillRect(0,0,W,4.2); x.fillRect(0,h.H-4.2,W,4.2);
+    const dot=(cx,cy,r)=>{ x.fillStyle=pal.edge; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.fill();
+      x.fillStyle=pal.t1; x.beginPath(); x.arc(cx-r*.2,cy-r*.2,r*.72,0,TAU); x.fill(); };
+    for(let y=0;y<h.H;y+=2.7){ dot(1.2+rng()*2, y+rng()*1.5, 2.2+rng()*1.4); dot(W-1.2-rng()*2, y+rng()*1.5, 2.2+rng()*1.4); }
+    for(let xx=2;xx<W;xx+=2.9){ dot(xx+rng()*1.2, 1.4+rng()*2, 2.2+rng()*1.2); dot(xx+rng()*1.2, h.H-1.4-rng()*2, 2.2+rng()*1.2); }
+  } else if(b==='stone'){
+    x.fillStyle='rgba(60,64,58,.55)';
+    x.fillRect(0,0,2.2,h.H); x.fillRect(W-2.2,0,2.2,h.H); x.fillRect(0,0,W,2.2); x.fillRect(0,h.H-2.2,W,2.2);
+    x.fillStyle='#7d837b';
+    for(let y=1;y<h.H;y+=1.7){ x.beginPath(); x.ellipse(1.1+rng()*.5, y, .95, .6, 0, 0, TAU); x.fill(); x.beginPath(); x.ellipse(W-1.1-rng()*.5, y, .95, .6, 0, 0, TAU); x.fill(); }
+    for(let xx=2;xx<W;xx+=1.9){ x.beginPath(); x.ellipse(xx, 1.1, .8, .55, 0, 0, TAU); x.fill(); x.beginPath(); x.ellipse(xx, h.H-1.1, .8, .55, 0, 0, TAU); x.fill(); }
+  } else if(b==='sand'){
+    x.fillStyle=pal.s2; x.globalAlpha=.55;
+    x.fillRect(0,0,3,h.H); x.fillRect(W-3,0,3,h.H); x.fillRect(0,0,W,3); x.fillRect(0,h.H-3,W,3);
+    x.globalAlpha=1; x.fillStyle=pal.edge;
+    for(let y=1;y<h.H;y+=3.1){ x.beginPath(); x.arc(1.2+rng()*1.2, y, .5, 0, TAU); x.fill(); x.beginPath(); x.arc(W-1.2-rng()*1.2, y, .5, 0, TAU); x.fill(); }
+    for(let xx=2;xx<W;xx+=3.3){ x.beginPath(); x.arc(xx, 1.3, .5, 0, TAU); x.fill(); x.beginPath(); x.arc(xx, h.H-1.3, .5, 0, TAU); x.fill(); }
+  } else { // links — white fence posts & tan out-of-play
+    x.fillStyle='#d9d2bb'; x.globalAlpha=.5;
+    x.fillRect(0,0,1.6,h.H); x.fillRect(W-1.6,0,1.6,h.H); x.fillRect(0,0,W,1.6); x.fillRect(0,h.H-1.6,W,1.6);
+    x.globalAlpha=1;
+  }
+}
+function shoreX(h,y){ return 15 + 2.3*Math.sin(y*.12) + 1.1*Math.sin(y*.31+1); }
+function drawCoast(x,h,pal){
+  const left=h.coast==='L';
+  x.save();
+  // ocean
+  const x0=left?0:W-19, x1=left?19:W;
+  const g=x.createLinearGradient(left?19:W-19,0,left?0:W,0);
+  g.addColorStop(0,'#5bbbea'); g.addColorStop(.3,pal.w1); g.addColorStop(1,pal.w2);
+  x.fillStyle=g; x.fillRect(x0,0,x1-x0,h.H);
+  // shoreline foam + cliff band
+  for(const pass of [0,1]){
+    x.beginPath();
+    if(left){
+      for(let y=0;y<=h.H;y+=2){ const s=shoreX(h,y); if(y===0) x.moveTo(s,y); else x.lineTo(s,y); }
+      x.lineTo(19, h.H); x.lineTo(19,0); x.closePath();
+    } else {
+      for(let y=0;y<=h.H;y+=2){ const s=W-shoreX(h,y); if(y===0) x.moveTo(s,y); else x.lineTo(s,y); }
+      x.lineTo(W-19, h.H); x.lineTo(W-19,0); x.closePath();
+    }
+    if(pass===0){ x.fillStyle='rgba(255,255,255,.85)'; x.fill(); }
+  }
+  // cliff band just inland of shore
+  x.beginPath();
+  if(left){
+    for(let y=0;y<=h.H;y+=2){ const s=shoreX(h,y)+1.6; if(y===0) x.moveTo(s,y); else x.lineTo(s,y); }
+    for(let y=h.H;y>=0;y-=2){ x.lineTo(shoreX(h,y)+4.6, y); }
+  } else {
+    for(let y=0;y<=h.H;y+=2){ const s=W-shoreX(h,y)-1.6; if(y===0) x.moveTo(s,y); else x.lineTo(s,y); }
+    for(let y=h.H;y>=0;y-=2){ x.lineTo(W-shoreX(h,y)-4.6, y); }
+  }
+  x.closePath(); x.fillStyle='#c9b68c'; x.fill();
+  x.strokeStyle='rgba(70,55,35,.45)'; x.lineWidth=.45; x.stroke();
+  // wave lines
+  x.strokeStyle='rgba(255,255,255,.42)'; x.lineWidth=.45;
+  for(let i=0;i<Math.ceil(h.H/11);i++){
+    const yy=i*11+3;
+    x.beginPath();
+    if(left){ x.moveTo(1, yy); x.quadraticCurveTo(5, yy-1.4, 9, yy); x.quadraticCurveTo(12, yy+1, shoreX(h,yy+5)-2.5, yy+5); }
+    else { x.moveTo(W-1, yy); x.quadraticCurveTo(W-5, yy-1.4, W-9, yy); x.quadraticCurveTo(W-12, yy+1, W-shoreX(h,yy+5)+2.5, yy+5); }
+    x.stroke();
+  }
+  x.restore();
+}
+
+/* ---------------- audio ---------------- */
+const snd={
+  ctx:null, master:null,
+  init(){
+    if(this.ctx) { if(this.ctx.state==='suspended'){ try{ this.ctx.resume(); }catch(e){} } return; }
+    const AC = (typeof window!=='undefined') && (window.AudioContext || window.webkitAudioContext);
+    if(!AC) return;
+    try{
+      this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=0.5; this.master.connect(this.ctx.destination);
+    }catch(e){ this.ctx=null; }
+  },
+  on(){ return this.ctx && !state.muted; },
+  tone(freq, dur, type, vol, slideTo){
+    if(!this.on()) return;
+    try{
+      const t=this.ctx.currentTime; const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(freq,t);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo), t+dur);
+      g.gain.setValueAtTime(vol||.2, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+.02);
+    }catch(e){}
+  },
+  noise(dur, vol, freq){
+    if(!this.on()) return;
+    try{
+      const t=this.ctx.currentTime; const len=Math.floor(this.ctx.sampleRate*dur);
+      const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate); const d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+      const src=this.ctx.createBufferSource(); src.buffer=buf;
+      const f=this.ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||900; f.Q.value=.9;
+      const g=this.ctx.createGain(); g.gain.value=vol||.3;
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+    }catch(e){}
+  },
+  hit(ci,p){
+    if(ci===3){ this.noise(.05,.16,1400); this.tone(520,.07,'triangle',.12,260); }
+    else if(ci===0){ this.noise(.08,.30,700); this.tone(180,.14,'sine',.28,70); }
+    else if(ci===1){ this.noise(.07,.24,900); this.tone(250,.11,'sine',.22,110); }
+    else { this.noise(.06,.18,1200); this.tone(340,.10,'sine',.16,150); }
+  },
+  bounce(p){ this.noise(.04,.12+.12*(p||.3),600); this.tone(240,.05,'sine',.08,160); },
+  tree(){ this.noise(.12,.26,480); this.tone(140,.10,'triangle',.14,90); },
+  splash(){ this.noise(.35,.34,1100); this.tone(420,.25,'sine',.14,120); setTimeout(()=>this.tone(300,.2,'sine',.1,100),90); },
+  cup(){ this.tone(660,.10,'sine',.2); setTimeout(()=>this.tone(880,.12,'sine',.2),90); setTimeout(()=>this.tone(1320,.22,'sine',.18),190); },
+  cheer(){ this.tone(523,.16,'triangle',.16); setTimeout(()=>this.tone(659,.16,'triangle',.16),110); setTimeout(()=>this.tone(784,.18,'triangle',.16),220); setTimeout(()=>this.tone(1046,.32,'triangle',.18),330); },
+  ui(){ this.tone(700,.045,'square',.05,900); }
+};
+
+/* ---------------- state ---------------- */
+const state={
+  view:'boot', course:null, idx:0, hole:null, terrain:null,
+  players:[], turn:0, phase:'aim', club:0,
+  drag:null, preview:null, trail:[], trailT:0, particles:[],
+  cam:{x:60,y:100}, camInit:false, zoom:5, cw:390, ch:780, dpr:1,
+  time:0, muted: store.get('golf:muted')==='1', lastShot:null,
+  introUntil:0, toastUntil:0, doneAutoAt:0, doneAutoAt0:0, pauseUntil:0, nextTurn:0,
+  roundComplete:false, newBest:false, roundTotal:0,
+  mode:'solo', nick:'나', room:null, roomNick:'', roomPoll:null,
+  boardCache:{}, boardYou:'', boardTab:'augusta', apiOk:true,
+  setup:null, holeDone:false, _remShown:-1, miniT:0
+};
+let canvas, ctx, elMinimap, mmCtx, elToast, elIntro, elDone, elAimChip, elHint, elAimTxt, elAimFill, elAimDist;
+const el={};
+function $(id){ return document.getElementById(id); }
+
+function curPlayer(){ return state.players[state.turn]; }
+function nextActive(from){
+  const n=state.players.length;
+  for(let k=1;k<=n;k++){ const i=(from+k)%n; if(!state.players[i].holed) return i; }
+  const f=state.players[from]; return (f && !f.holed) ? from : -1;
+}
+function makePlayer(name, colorIdx, isMe){
+  return {name:String(name||'플레이어').slice(0,12), col:COLORS[colorIdx%COLORS.length], x:0,y:0,vx:0,vy:0,z:0,airT:0,airTot:0,peak:10,
+    strokes:0, holed:false, score:new Array(18).fill(null), isMe:!!isMe};
+}
+
+/* ---------------- shot simulation (preview) ---------------- */
+function simulateShot(h, sx, sy, ci, power, dx, dy){
+  const c=CLUBS[ci], pw=Math.pow(clamp(power,0,1), c.gamma);
+  let x=sx, y=sy, vx=dx*c.v*pw, vy=dy*c.v*pw;
+  let airT = c.roll?0:c.T*(0.55+0.45*pw), airTot=airT, land=false;
+  const dt=1/60, pts=[{x,y}]; let dist=0, hazard=null;
+  for(let i=0;i<900;i++){
+    const sp=Math.hypot(vx,vy);
+    if(airT>0){
+      airT-=dt; const e=Math.exp(-KA*dt); vx*=e; vy*=e; x+=vx*dt; y+=vy*dt;
+      if(obAt(h,x,y)){ hazard='ob'; pts.push({x,y}); break; }
+      if(airT<=0){
+        const tr=terrainAt(h,x,y);
+        if(tr==='water'){ hazard='water'; pts.push({x,y}); break; }
+        vx*=c.keep; vy*=c.keep; land=true;
+      }
+    } else {
+      const tr=terrainAt(h,x,y);
+      if(tr==='water'){ hazard='water'; pts.push({x,y}); break; }
+      const tf=TFRIC[tr]||TFRIC.rough;
+      if(sp>0){ const ns=Math.max(0, sp-(tf.a+tf.k*sp)*dt); vx*=ns/sp; vy*=ns/sp; }
+      x+=vx*dt; y+=vy*dt;
+      if(obAt(h,x,y)){ hazard='ob'; pts.push({x,y}); break; }
+      const ddx=x-h.cup.x, ddy=y-h.cup.y;
+      if(ddx*ddx+ddy*ddy < 2.2){ pts.push({x,y}); break; }
+      if(sp<0.9){ pts.push({x,y}); break; }
+    }
+    dist+=sp*dt;
+    if(i%2===0) pts.push({x,y});
+  }
+  if(pts[pts.length-1].x!==x || pts[pts.length-1].y!==y) pts.push({x,y});
+  return {pts, dist, hazard};
+}
+
+/* ---------------- physics ---------------- */
+function hitTreeInAir(h,x,y){
+  for(let i=0;i<h.trees.length;i++){
+    const t=h.trees[i], dx=x-t.x, dy=y-t.y, d=Math.hypot(dx,dy);
+    if(d < t.cr*0.72 + BALL_R){ return {t, nx: dx/(d||1), ny: dy/(d||1)}; }
+  }
+  return null;
+}
+function collideTrees(h,p){
+  for(let i=0;i<h.trees.length;i++){
+    const t=h.trees[i], dx=p.x-t.x, dy=p.y-t.y, rr=t.r+BALL_R;
+    if(Math.abs(dx)>rr*2||Math.abs(dy)>rr*2) continue;
+    const d=Math.hypot(dx,dy);
+    if(d<rr && d>0.0001){
+      const nx=dx/d, ny=dy/d;
+      p.x=t.x+nx*rr; p.y=t.y+ny*rr;
+      const vn=p.vx*nx+p.vy*ny;
+      if(vn<0){ p.vx-=(1+0.35)*vn*nx; p.vy-=(1+0.35)*vn*ny; p.vx*=.72; p.vy*=.72; snd.tree(); }
+    }
+  }
+}
+function landBall(){
+  const p=curPlayer(), h=state.hole, c=CLUBS[state.club];
+  p.z=0; p.airT=0;
+  const tr=terrainAt(h,p.x,p.y);
+  if(tr==='water'){ hazard('water'); return; }
+  if(obAt(h,p.x,p.y)){ hazard('ob'); return; }
+  p.vx*=c.keep; p.vy*=c.keep;
+  if(tr==='bunker'){ spawnParticles(p.x,p.y,'sand',8); }
+  state.phase='roll';
+  snd.bounce(Math.min(1, Math.hypot(p.vx,p.vy)/60));
+  if(Math.hypot(p.vx,p.vy) < 0.9){ p.vx=0; p.vy=0; endShot(); }
+}
+function stepBall(dt){
+  const p=curPlayer(), h=state.hole;
+  if(state.phase==='fly'){
+    const e=Math.exp(-KA*dt); p.vx*=e; p.vy*=e;
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    p.airT-=dt;
+    const prog=clamp(1-p.airT/p.airTot,0,1);
+    p.z=Math.sin(Math.PI*prog)*p.peak;
+    const th=hitTreeInAir(h,p.x,p.y);
+    if(th){
+      const vn=p.vx*th.nx+p.vy*th.ny;
+      if(vn<0){ p.vx-=(1+0.35)*vn*th.nx; p.vy-=(1+0.35)*vn*th.ny; }
+      p.vx*=.28; p.vy*=.28; p.airT=0; snd.tree();
+      spawnParticles(p.x,p.y,'leaf',7);
+      landBall();
+      return;
+    }
+    if(obAt(h,p.x,p.y)){ hazard('ob'); return; }
+    if(p.airT<=0) landBall();
+    return;
+  }
+  // roll
+  const tr=terrainAt(h,p.x,p.y);
+  if(tr==='water'){ hazard('water'); return; }
+  const tf=TFRIC[tr]||TFRIC.rough;
+  const sp=Math.hypot(p.vx,p.vy);
+  const ns=Math.max(0, sp-(tf.a+tf.k*sp)*dt);
+  if(sp>0.0001){ p.vx*=ns/sp; p.vy*=ns/sp; }
+  p.x+=p.vx*dt; p.y+=p.vy*dt;
+  p.z=0;
+  collideTrees(h,p);
+  const dx=h.cup.x-p.x, dy=h.cup.y-p.y, dd=Math.hypot(dx,dy);
+  const sp2=Math.hypot(p.vx,p.vy);
+  if(dd<5 && sp2<10 && sp2>0.05){ const acc=22*dt; p.vx+=dx/dd*acc; p.vy+=dy/dd*acc; }
+  if(dd<1.45 && sp2<30){ holed(); return; }
+  if(obAt(h,p.x,p.y)){ hazard('ob'); return; }
+  if(sp2<0.9){ p.vx=0; p.vy=0; endShot(); }
+}
+function takeShot(power, dx, dy){
+  const p=curPlayer(), c=CLUBS[state.club];
+  const pw=Math.pow(clamp(power,0,1), c.gamma);
+  state.lastShot={x:p.x, y:p.y, club:state.club};
+  p.strokes+=1;
+  const sp=c.v*pw;
+  p.vx=dx*sp; p.vy=dy*sp;
+  if(c.roll){ p.airT=0; p.airTot=0; state.phase='roll'; }
+  else { p.airTot=c.T*(0.55+0.45*pw); p.airT=p.airTot; state.phase='fly'; p.peak=c.id==='dr'?9:(c.id==='wd'?15:12); }
+  p.z=0; state.trail=[]; state.trailT=0;
+  snd.hit(state.club, power);
+  haptic(Math.round(20 + clamp(power,0,1)*8)); // 타구 진동 20~28ms
+  updateHud();
+}
+function hazard(kind){
+  const p=curPlayer(), h=state.hole;
+  p.strokes+=1;
+  if(kind==='water'){ spawnParticles(p.x,p.y,'splash',16); snd.splash(); toast('💧 워터 해저드! 벌타 +1 · 직전 위치로'); }
+  else { snd.bounce(.8); toast('🚫 OB! 벌타 +1 · 직전 위치로'); }
+  const back=state.lastShot||{x:h.tee.x,y:h.tee.y};
+  p.x=back.x; p.y=back.y; p.vx=0; p.vy=0; p.z=0; p.airT=0;
+  state.trail=[]; state.preview=null;
+  state.phase='aim';
+  autoClub();
+  state.camInit=false;
+  updateHud();
+}
+function holed(){
+  const p=curPlayer(), h=state.hole;
+  p.x=h.cup.x; p.y=h.cup.y; p.vx=0; p.vy=0; p.z=0; p.airT=0; p.holed=true;
+  p.score[state.idx]=p.strokes;
+  snd.cup();
+  // 홀인 축하 진동: 홀인원·버디 이하는 따닥-따앙(강), 일반 홀인은 탁-따앙(확실하게)
+  if(p.strokes===1 || p.strokes<h.par) haptic([90,60,90,60,180]);
+  else haptic([80,60,140]);
+  spawnParticles(h.cup.x, h.cup.y-2, 'confetti', 46);
+  if(p.strokes===1) snd.cheer();
+  state.phase='holed';
+  const nxt=nextActive(state.turn);
+  if(nxt<0){ finishHole(); return; }
+  state.nextTurn=nxt;
+  state.pauseUntil=state.time+0.95;
+  state.phase='pause';
+}
+function endShot(){
+  const p=curPlayer();
+  state.trail=[];
+  const nxt=nextActive(state.turn);
+  if(nxt<0){ finishHole(); return; }
+  state.turn=nxt;
+  state.phase='aim';
+  autoClub();
+  updateHud();
+  state.camInit=false;
+}
+
+/* ---------------- round flow ---------------- */
+function clearRound(cid){
+  for(let i=1;i<=18;i++) store.del('golf:'+cid+':round:h'+i);
+  store.del('golf:'+cid+':hole');
+}
+function hasSavedRound(cid){
+  if(store.get('golf:'+cid+':hole')) return true;
+  for(let i=1;i<=18;i++) if(store.get('golf:'+cid+':round:h'+i)) return true;
+  return false;
+}
+function savedRoundInfo(cid){
+  let n=0, last=0;
+  for(let i=1;i<=18;i++){ if(store.get('golf:'+cid+':round:h'+i)){ n++; last=i; } }
+  const hole=parseInt(store.get('golf:'+cid+':hole'),10)|| (last+1<=18? last+1 : 1);
+  return {played:n, hole:Math.min(18,Math.max(1,hole))};
+}
+function autoClub(){
+  const p=curPlayer(), h=state.hole;
+  if(!p||!h) return;
+  const tr=terrainAt(h,p.x,p.y);
+  let want=state.club;
+  const onTee=ell(p.x,p.y,h.teeArea) && p.strokes===0;
+  if(tr==='green') want=3;
+  else if(tr==='bunker') want=2;
+  else if(onTee) want=0;
+  else if(want===3) want=1;
+  state.club=want;
+  updateClubBar();
+}
+function positionPlayersAtTee(){
+  const h=state.hole, n=state.players.length;
+  const offs = n===1?[0] : n===2?[-2,2] : n===3?[-2.6,0,2.6] : [-3.3,-1.1,1.1,3.3];
+  for(let i=0;i<n;i++){
+    const p=state.players[i];
+    p.x=h.tee.x+offs[i]; p.y=h.tee.y+(i%2?-0.7:0.8);
+    p.vx=0; p.vy=0; p.z=0; p.airT=0; p.airTot=0; p.strokes=0; p.holed=false; p.peak=10;
+  }
+}
+function loadHole(idx){
+  const c=state.course;
+  state.idx=idx;
+  const h=buildHole(c, idx);
+  state.hole=h;
+  state.terrain=renderTerrain(h);
+  state.zoom=Math.max(Math.min(state.cw/VIEW_W, state.ch/96), state.cw/W);
+  positionPlayersAtTee();
+  state.turn=0; state.phase='aim'; state.trail=[]; state.particles=[]; state.preview=null; state.drag=null;
+  state.camInit=false; state.lastShot=null; state.doneAutoAt=0; state.nextTurn=0; state.holeDone=false; state._remShown=-1;
+  state.roundComplete=false;
+  autoClub();
+  hideDoneCard();
+  showIntro();
+  updateHud(); updateClubBar(); drawMinimap(); renderMinimapStatic();
+  if(state.mode==='solo'||state.mode==='local') store.set('golf:'+c.id+':hole', idx+1);
+  hideHintTimer();
+}
+function showIntro(){
+  const h=state.hole;
+  if(!elIntro) return;
+  el.in1.textContent=(state.idx<9?'OUT ':'IN ')+(state.idx+1)+'번 홀 · '+h.nm;
+  el.in2.textContent='Par '+h.par+' · '+h.yds+'야드'+(state.players.length>1?(' · '+state.players.length+'인 라운딩'):'');
+  el.in3.textContent=h.desc||'';
+  elIntro.classList.add('on');
+  state.introUntil=state.time+2.4;
+}
+function hideHintTimer(){ const hb=$('hintBar'); if(hb){ hb.style.opacity = state.hintDone?'0':'1'; } }
+function hideHint(){ state.hintDone=true; const hb=$('hintBar'); if(hb) hb.style.opacity='0'; }
+
+function startFreshRound(courseId, players){
+  const c=byId(courseId); if(!c) return;
+  clearRound(courseId);
+  state.course=c; state.mode=players.length>1?'local':'solo';
+  state.players=players.map((nm,i)=>makePlayer(nm, i, i===0));
+  storeSession.set('golf:last', courseId);
+  state.view='game'; state.roundComplete=false; state.newBest=false; state.roundTotal=0;
+  closeAllOv();
+  loadHole(0);
+}
+function resumeRound(courseId){
+  const c=byId(courseId); if(!c) return;
+  state.course=c; state.mode='solo';
+  const p=makePlayer(state.nick||'나', 0, true);
+  for(let i=0;i<18;i++){ const v=parseInt(store.get('golf:'+courseId+':round:h'+(i+1)),10); if(v>0) p.score[i]=v; }
+  state.players=[p];
+  storeSession.set('golf:last', courseId);
+  let start=0;
+  const sv=parseInt(store.get('golf:'+courseId+':hole'),10);
+  if(sv>=1&&sv<=18) start=sv-1;
+  if(p.score.every(s=>s!=null)){ clearRound(courseId); p.score.fill(null); start=0; }
+  if(p.score[start]!=null){ const un=p.score.findIndex(s=>s==null); start=un>=0?un:0; }
+  state.view='game'; state.roundComplete=false; state.newBest=false; state.roundTotal=0;
+  closeAllOv();
+  loadHole(start);
+}
+function finishHole(){
+  const h=state.hole, c=state.course, idx=state.idx;
+  state.phase='banner'; state.holeDone=true;
+  for(const p of state.players){ if(p.score[idx]==null) p.score[idx]=p.strokes; }
+  const me=state.players[0];
+  if(state.mode==='solo'||state.mode==='local'){
+    const n=idx+1;
+    store.set('golf:'+c.id+':round:h'+n, me.strokes);
+    const bk='golf:'+c.id+':best:h'+n, prev=parseInt(store.get(bk),10);
+    if(!prev || me.strokes<prev) store.set(bk, me.strokes);
+    const all18=me.score.every(s=>s!=null);
+    if(all18){
+      const tot=sumArr(me.score);
+      const prevBest=parseInt(store.get('golf:'+c.id+':best'),10);
+      state.newBest=!prevBest || tot<prevBest;
+      if(state.newBest) store.set('golf:'+c.id+':best', tot);
+      state.roundTotal=tot;
+      state.roundComplete=true;
+      store.set('golf:'+c.id+':hole', 18);
+      submitRoundScores();
+    } else {
+      store.set('golf:'+c.id+':hole', Math.min(18, n+1));
+    }
+  } else if(state.mode==='room'){
+    state.roundComplete = idx===17;
+    if(idx===17){
+      state.roundTotal=sumArr(me.score);
+      submitScore(me.name, me.score);
+    }
+    roomPostHole(idx+1, me.strokes, me);
+  }
+  showDoneCard();
+}
+function nextHole(){
+  hideDoneCard();
+  if(state.roundComplete || state.idx>=17){ openCard(); return; }
+  loadHole(state.idx+1);
+}
+function jumpToHole(i){
+  if(state.mode==='room'){ toast('방 경기에서는 홀을 건너뛸 수 없어요'); return; }
+  for(const p of state.players) p.score[i]=null;
+  if(state.mode==='solo'||state.mode==='local') store.del('golf:'+state.course.id+':round:h'+(i+1));
+  closeAllOv(); closeOv('ovCard');
+  loadHole(i);
+  toast((i+1)+'번 홀로 이동합니다');
+}
+function showDoneCard(){
+  const h=state.hole, me=state.players[0];
+  const multi=state.players.length>1;
+  el['doneWord'].textContent = multi ? '홀 완료' : scoreWord(me.strokes-h.par);
+  el['doneWord'].style.color = multi ? '#14432a' : (me.strokes-h.par<0?'#0f7a40':(me.strokes-h.par>0?'#b23a26':'#14432a'));
+  const sub=el['doneSub']; sub.textContent='';
+  const line=document.createElement('div');
+  if(!multi){
+    const d=me.strokes-h.par;
+    line.textContent=(state.idx+1)+'번 홀 · Par '+h.par+' · '+me.strokes+'타 ('+relStr(d)+')';
+    sub.appendChild(line);
+  } else {
+    for(let i=0;i<state.players.length;i++){
+      const p=state.players[i]; const d=p.strokes-h.par;
+      const ln=document.createElement('div');
+      const dot=document.createElement('i'); dot.className='pdot'; dot.style.background=p.col.fill;
+      const tx=document.createElement('span');
+      tx.textContent=' '+p.name+' '+p.strokes+'타 ('+relStr(d)+') '+scoreWord(d).replace('!','');
+      ln.appendChild(dot); ln.appendChild(tx); sub.appendChild(ln);
+    }
+  }
+  if(state.mode==='room' && state.room){
+    const rl=document.createElement('div'); rl.className='d-room'; rl.id='doneRoomLine'; rl.textContent='방 순위 확인 중…'; sub.appendChild(rl);
+  }
+  const btn=el['doneBtn'];
+  btn.textContent = state.roundComplete||state.idx>=17 ? '결과 보기' : '다음 홀 →';
+  elDone.classList.add('on');
+  state.doneAutoAt = state.time + (multi?3.6:(state.roundComplete?99:2.4));
+}
+function hideDoneCard(){
+  if(elDone) elDone.classList.remove('on');
+  state.doneAutoAt=0;
+  state.doneAutoAt0=0;
+}
+
+/* ---------------- persistence & online submit ---------------- */
+function holesObj(scores){
+  const o={};
+  for(let i=0;i<18;i++) if(scores[i]!=null) o[String(i+1)]=scores[i];
+  return o;
+}
+async function submitScore(nickname, scores){
+  if(STATIC) return {ok:false, static:true};
+  const c=state.course; if(!c) return;
+  const total=sumArr(scores);
+  if(scores.some(s=>s==null)) return;
+  const r=await apiPost('score', {courseId:c.id, nickname:nickname, totalStrokes:total, par:c.par, holes:holesObj(scores)});
+  if(r && r.ok && r.board){ state.boardCache[c.id]=r.board; state.boardYou=r.you||state.boardYou; }
+  return r;
+}
+function submitRoundScores(){
+  for(const p of state.players) submitScore(p.name, p.score);
+}
+
+/* ---------------- standings ---------------- */
+function standRow(p, i){
+  let tot=0, par=0, cnt=0;
+  for(let k=0;k<18;k++){ if(p.score[k]!=null){ tot+=p.score[k]; par+=state.course.holes[k][0]; cnt++; } }
+  return {idx:i, p, total:tot, rel:tot-par, played:cnt};
+}
+function localStandings(){
+  const rows=state.players.map((p,i)=>standRow(p,i));
+  rows.sort((a,b)=> a.rel-b.rel || b.played-a.played || a.idx-b.idx);
+  rows.forEach((r,i)=>r.rank=i+1);
+  return rows;
+}
+
+/* ---------------- UI helpers ---------------- */
+function toast(msg){
+  if(!elToast) return;
+  elToast.textContent=msg; elToast.hidden=false; elToast.classList.add('on');
+  state.toastUntil=state.time+2.2;
+}
+function updateAimChip(d, customTxt){
+  const chip=elAimChip; if(!chip) return;
+  if(!d && !customTxt){ chip.classList.remove('on'); return; }
+  chip.classList.add('on');
+  if(customTxt){ elAimTxt.textContent=customTxt; elAimFill.style.width='0%'; elAimDist.textContent=''; return; }
+  const pct=Math.round(d*100);
+  elAimTxt.textContent='파워 '+pct+'%';
+  elAimFill.style.width=pct+'%';
+  elAimFill.style.background=powerColor(d);
+  const pv=state.preview;
+  if(pv){
+    const c=CLUBS[state.club];
+    let yd=Math.round(pv.dist);
+    if(pv.hazard==='water') elAimDist.textContent='⚠ 워터 해저드!';
+    else if(pv.hazard==='ob') elAimDist.textContent='⚠ OB!';
+    else elAimDist.textContent='예상 '+yd+'야드';
+  } else elAimDist.textContent='';
+}
+function powerColor(p){
+  const c1=[126,224,106], c2=[255,210,63], c3=[255,90,78];
+  let a,b,t;
+  if(p<0.5){ a=c1; b=c2; t=p/0.5; } else { a=c2; b=c3; t=(p-0.5)/0.5; }
+  const r=Math.round(a[0]+(b[0]-a[0])*t), g=Math.round(a[1]+(b[1]-a[1])*t), b2=Math.round(a[2]+(b[2]-a[2])*t);
+  return 'rgb('+r+','+g+','+b2+')';
+}
+
+function buildClubBar(){
+  const bar=$('clubbar'); if(!bar) return;
+  bar.textContent='';
+  for(let i=0;i<CLUBS.length;i++){
+    const c=CLUBS[i];
+    const b=document.createElement('button');
+    b.className='club'; b.type='button'; b.dataset.club=String(i); b.setAttribute('aria-label', c.nm+' 선택');
+    const badge=document.createElement('span'); badge.className='badge'; badge.textContent=c.bg;
+    const txt=document.createElement('span'); txt.className='c-txt';
+    const nm=document.createElement('span'); nm.className='c-nm'; nm.textContent=c.nm;
+    const yd=document.createElement('span'); yd.className='c-yd'; yd.textContent='최대 '+Math.round(clubMaxYd(i))+'야드';
+    txt.appendChild(nm); txt.appendChild(yd);
+    b.appendChild(badge); b.appendChild(txt);
+    b.addEventListener('click', ()=>{
+      if(state.view!=='game'||state.phase==='fly'||state.phase==='roll'||state.phase==='holed'||state.phase==='pause') return;
+      snd.init(); snd.ui();
+      state.club=i; updateClubBar();
+      if(state.phase==='drag'&&state.drag&&state.drag.valid){ const p=curPlayer(); state.preview=simulateShot(state.hole,p.x,p.y,i,state.drag.power,state.drag.dirx,state.drag.diry); updateAimChip(state.drag.power,null); }
+    });
+    bar.appendChild(b);
+  }
+  updateClubBar();
+}
+function updateClubBar(){
+  const bar=$('clubbar'); if(!bar) return;
+  const btns=bar.querySelectorAll('.club');
+  for(let i=0;i<btns.length;i++) btns[i].classList.toggle('on', i===state.club);
+}
+function updateHud(){
+  if(!state.hole || !state.course) return;
+  const h=state.hole, p=curPlayer();
+  const out=state.idx<9;
+  el['hHole'].textContent=(out?'OUT ':'IN ')+(state.idx+1)+'번 홀';
+  el['hName'].textContent=h.nm;
+  el['hPar'].textContent='Par '+h.par;
+  el['hYd'].textContent=h.yds+'야드';
+  el['hStrokes'].textContent=String(p.strokes);
+  if(el['hPlayer']){ el['hPlayer'].textContent=p.name; }
+  if(el['hDot']){ el['hDot'].style.background=p.col.fill; el['hDot'].style.borderColor=p.col.ring; }
+  // totals for current player
+  let tot=0, par=0, cnt=0;
+  for(let i=0;i<18;i++){ if(p.score[i]!=null){ tot+=p.score[i]; par+=state.course.holes[i][0]; cnt++; } }
+  tot+=p.strokes; par+=h.par;
+  const rel=tot-par;
+  const elT=el['hTotal'];
+  elT.textContent='총 '+relStr(rel)+(state.players.length>1?(' · '+p.name):'');
+  elT.className='b-total'+(rel<0?' under':(rel>0?' over':''));
+  // players row
+  const row=$('playersRow');
+  if(row){
+    if(state.players.length>1){
+      row.hidden=false; row.textContent='';
+      const st=localStandings();
+      for(const s of st){
+        const chip=document.createElement('span');
+        chip.className='pchip'+(s.idx===state.turn?' on':'');
+        const dot=document.createElement('i'); dot.className='pdot'; dot.style.background=s.p.col.fill; dot.style.borderColor=s.p.col.ring;
+        const nm=document.createElement('b'); nm.textContent=s.p.name;
+        const sc=document.createElement('em'); sc.textContent=s.total+' ('+relStr(s.rel)+')';
+        chip.appendChild(dot); chip.appendChild(nm); chip.appendChild(sc);
+        row.appendChild(chip);
+      }
+    } else row.hidden=true;
+  }
+  state._remShown=-1;
+}
+function renderMinimapStatic(){ /* placeholder: minimap drawn in drawMinimap */ }
+function drawMinimap(){
+  if(!mmCtx||!state.hole||!state.terrain) return;
+  const w=elMinimap.width, h=elMinimap.height;
+  mmCtx.setTransform(1,0,0,1,0,0);
+  mmCtx.fillStyle='#1c5232'; mmCtx.fillRect(0,0,w,h);
+  const sc=Math.min(w/W, h/state.hole.H);
+  const ox=(w-W*sc)/2, oy=(h-state.hole.H*sc)/2;
+  mmCtx.drawImage(state.terrain, 0,0, state.terrain.width, state.terrain.height, ox, oy, W*sc, state.hole.H*sc);
+  // view rect
+  const vw=state.cw/state.zoom, vh=state.ch/state.zoom;
+  mmCtx.strokeStyle='rgba(255,255,255,.85)'; mmCtx.lineWidth=1.2;
+  mmCtx.strokeRect(ox+(state.cam.x-vw/2)*sc, oy+(state.cam.y-vh/2)*sc, vw*sc, vh*sc);
+  // cup
+  mmCtx.fillStyle='#ffd23f'; mmCtx.beginPath(); mmCtx.arc(ox+state.hole.cup.x*sc, oy+state.hole.cup.y*sc, 2.6, 0, TAU); mmCtx.fill();
+  // balls
+  for(const p of state.players){
+    mmCtx.beginPath(); mmCtx.arc(ox+p.x*sc, oy+p.y*sc, 2.4, 0, TAU);
+    mmCtx.fillStyle=p.col.fill; mmCtx.fill();
+    mmCtx.strokeStyle='#0d2a1a'; mmCtx.lineWidth=1; mmCtx.stroke();
+  }
+}
+
+/* ---------------- overlays ---------------- */
+function ovOpen(id){ const n=$(id); return !!(n && n.classList.contains('on')); }
+function openOv(id){ const n=$(id); if(n){ n.classList.add('on'); } syncOvOpen(); }
+function closeOv(id){ const n=$(id); if(n) n.classList.remove('on'); syncOvOpen(); }
+function closeAllOv(){ const l=document.querySelectorAll('.ov.on'); for(const n of l) n.classList.remove('on'); syncOvOpen(); }
+function syncOvOpen(){
+  const any=document.querySelector('.ov.on');
+  if(any){ state.doneAutoAt0 = state.doneAutoAt; }
+  state.ovOpen=!!any;
+}
+function bindCloseButtons(){
+  document.querySelectorAll('[data-close]').forEach(b=>{
+    b.addEventListener('click', ()=>{ snd.init(); snd.ui(); closeOv(b.dataset.close); if(b.dataset.close==='ovRoom'){ /* keep state */ } });
+  });
+}
+
+/* ---- course select ---- */
+function openCourses(){
+  state.view='menu';
+  closeAllOv();
+  renderCourseList();
+  openOv('ovCourses');
+}
+function renderCourseList(){
+  const wrap=$('courseList'); if(!wrap) return;
+  wrap.textContent='';
+  for(const c of COURSES){
+    const btn=document.createElement('button'); btn.className='course'; btn.type='button';
+    const top=document.createElement('div'); top.className='cs-top';
+    const tt=document.createElement('div'); tt.style.minWidth='0';
+    const nm=document.createElement('div'); nm.className='cs-nm'; nm.textContent=c.kr;
+    const en=document.createElement('div'); en.className='cs-en'; en.textContent=c.en;
+    tt.appendChild(nm); tt.appendChild(en);
+    const sw=document.createElement('div'); sw.className='cs-swatch';
+    [c.pal.f1,c.pal.r1,c.pal.s1,c.pal.w1].forEach(col=>{ const i=document.createElement('i'); i.style.background=col; sw.appendChild(i); });
+    top.appendChild(tt); top.appendChild(sw);
+    const loc=document.createElement('div'); loc.className='cs-loc'; loc.textContent=c.loc+' · '+c.sub;
+    const meta=document.createElement('div'); meta.className='cs-meta';
+    const t1=document.createElement('span'); t1.className='tag'; t1.textContent='Par '+c.par; meta.appendChild(t1);
+    const t2=document.createElement('span'); t2.className='tag'; t2.textContent=c.yds.toLocaleString()+'야드'; meta.appendChild(t2);
+    const best=parseInt(store.get('golf:'+c.id+':best'),10);
+    if(best){ const tb=document.createElement('span'); tb.className='tag best'; tb.textContent='내 베스트 '+best+'타'; meta.appendChild(tb); }
+    if(hasSavedRound(c.id)){ const sr=savedRoundInfo(c.id); const tp=document.createElement('span'); tp.className='tag prog'; tp.textContent='진행 중 · '+sr.hole+'번 홀'; meta.appendChild(tp); }
+    c.sig.forEach(s=>{ const ts=document.createElement('span'); ts.className='tag sig'; ts.textContent=s; meta.appendChild(ts); });
+    const ds=document.createElement('div'); ds.className='cs-desc'; ds.textContent=c.desc;
+    btn.appendChild(top); btn.appendChild(loc); btn.appendChild(meta); btn.appendChild(ds);
+    btn.addEventListener('click', ()=>{ snd.init(); snd.ui(); openSetup(c.id); });
+    wrap.appendChild(btn);
+  }
+}
+
+/* ---- setup sheet ---- */
+function openSetup(courseId, fresh){
+  const c=byId(courseId); if(!c) return;
+  const saved=hasSavedRound(courseId) && !fresh;
+  state.setup={courseId, count:1, names:[state.nick||'나','플레이어 2','플레이어 3','플레이어 4'], freshSavedUsed:!!fresh};
+  el['suTitle'].textContent=c.kr;
+  el['suSub'].textContent=c.sub+' · Par '+c.par+' · '+c.yds.toLocaleString()+'야드';
+  renderSetup();
+  openOv('ovSetup');
+}
+function renderSetup(){
+  const st=state.setup; if(!st) return;
+  const c=byId(st.courseId);
+  const body=$('setupBody'), foot=$('setupFoot');
+  body.textContent=''; foot.textContent='';
+  const saved=hasSavedRound(c.id) && !st.freshSavedUsed;
+  const ds=document.createElement('div'); ds.className='map-desc'; ds.textContent=c.desc; body.appendChild(ds);
+  // best info
+  const best=parseInt(store.get('golf:'+c.id+':best'),10);
+  const bi=document.createElement('div'); bi.className='su-best';
+  bi.textContent='이 기기 최고 기록: '+(best? best+'타 (Par 대비 '+relStr(best-c.par)+')' : '아직 없음 — 첫 라운딩에 도전해 보세요!');
+  body.appendChild(bi);
+  // saved round
+  if(saved){
+    const sr=savedRoundInfo(c.id);
+    const box=document.createElement('div'); box.className='su-saved';
+    const tx=document.createElement('div'); tx.className='su-saved-t';
+    tx.textContent='저장된 라운드가 있어요 · '+sr.played+'홀 완료, '+sr.hole+'번 홀부터 이어서';
+    const rb=document.createElement('button'); rb.className='btn gold'; rb.type='button'; rb.textContent='이어서 하기';
+    rb.addEventListener('click', ()=>{ snd.ui(); resumeRound(c.id); });
+    box.appendChild(tx); box.appendChild(rb); body.appendChild(box);
+  }
+  // player count
+  const sec1=document.createElement('div'); sec1.className='su-sec'; sec1.textContent='인원 선택 (1~4명, 한 화면에서 함께)'; body.appendChild(sec1);
+  const chips=document.createElement('div'); chips.className='chips';
+  for(let n=1;n<=4;n++){
+    const b=document.createElement('button'); b.type='button'; b.className='chip'+(st.count===n?' on':'');
+    b.textContent=n+'명'; b.addEventListener('click', ()=>{ snd.ui(); st.count=n; renderSetup(); });
+    chips.appendChild(b);
+  }
+  body.appendChild(chips);
+  // players
+  const sec2=document.createElement('div'); sec2.className='su-sec'; sec2.textContent='플레이어 이름 · 공 색상'; body.appendChild(sec2);
+  for(let i=0;i<st.count;i++){
+    const row=document.createElement('label'); row.className='su-p';
+    const dot=document.createElement('i'); dot.className='pdot big'; dot.style.background=COLORS[i].fill; dot.style.borderColor=COLORS[i].ring;
+    const colnm=document.createElement('span'); colnm.className='su-col'; colnm.textContent=COLORS[i].nm;
+    const inp=document.createElement('input'); inp.className='inp'; inp.type='text'; inp.maxLength=10; inp.value=st.names[i]||('플레이어 '+(i+1)); inp.placeholder='플레이어 '+(i+1);
+    inp.setAttribute('aria-label', COLORS[i].nm+' 공 플레이어 이름');
+    inp.addEventListener('input', ()=>{ st.names[i]=inp.value; });
+    row.appendChild(dot); row.appendChild(colnm); row.appendChild(inp);
+    body.appendChild(row);
+  }
+  const tip=document.createElement('div'); tip.className='su-tip';
+  tip.textContent='한 홀에서 1번→'+st.count+'번 순서대로 번갈아 치고, 먼저 컵인한 플레이어는 기다립니다. 먼저 넣은 공은 그린에 표시됩니다.';
+  body.appendChild(tip);
+  // footer
+  const back=document.createElement('button'); back.className='btn light'; back.type='button'; back.textContent='← 코스 목록';
+  back.addEventListener('click', ()=>{ snd.ui(); closeOv('ovSetup'); openCourses(); });
+  const go=document.createElement('button'); go.className='btn gold grow'; go.type='button';
+  go.textContent = saved ? '처음부터 새 라운딩 시작' : '라운딩 시작 ⛳';
+  go.addEventListener('click', ()=>{
+    snd.init(); snd.ui();
+    const names=[];
+    for(let i=0;i<st.count;i++){
+      let v=(st.names[i]||'').trim(); if(!v) v='플레이어 '+(i+1);
+      names.push(v.slice(0,10));
+    }
+    state.nick=names[0]; storeSession.set('golf:nick', state.nick);
+    saveProfile(state.nick);
+    startFreshRound(c.id, names);
+  });
+  foot.appendChild(back); foot.appendChild(go);
+}
+
+/* ---- scorecard ---- */
+function openCard(){
+  if(!state.course) return;
+  renderCard();
+  openOv('ovCard');
+}
+function addCell(row, text, cls){
+  const s=document.createElement('span'); if(cls) s.className=cls; s.textContent=text; row.appendChild(s); return s;
+}
+function renderCard(){
+  const c=state.course; if(!c) return;
+  const body=$('cardBody'); body.textContent='';
+  el['cdTitle'].textContent = state.roundComplete ? '라운딩 완료!' : '스코어카드';
+  el['cdSub'].textContent = c.kr+' · Par '+c.par+' · '+c.yds.toLocaleString()+'야드';
+  const multi=state.players.length>1;
+  const me=state.players[0];
+  // round-complete banner
+  if(state.roundComplete && state.roundTotal){
+    const bn=document.createElement('div'); bn.className='rbanner';
+    const tl=document.createElement('div');
+    const t=document.createElement('div'); t.className='rb-t'; t.textContent='라운딩 완료!';
+    const s=document.createElement('div'); s.className='rb-s';
+    s.textContent=multi ? '참가자 전원 완주 · 아래 순위를 확인하세요' : ('총 '+state.roundTotal+'타 · Par 대비 '+relStr(state.roundTotal-c.par)+(state.newBest?' · 새 베스트!':''));
+    tl.appendChild(t); tl.appendChild(s);
+    bn.appendChild(tl);
+    if(!multi){ const n=document.createElement('div'); n.className='rb-n'; n.textContent=relStr(state.roundTotal-c.par); bn.appendChild(n); }
+    if(state.newBest && !multi){ const nb=document.createElement('span'); nb.className='newbest'; nb.textContent='새 베스트'; s.appendChild(nb); }
+    body.appendChild(bn);
+  }
+  if(multi){
+    // standings
+    const st=localStandings();
+    const wrap=document.createElement('div'); wrap.className='stand';
+    for(const r of st){
+      const row=document.createElement('div'); row.className='st-row'+(r.idx===state.turn?' cur':'');
+      const rk=document.createElement('span'); rk.className='st-rk'; rk.textContent=r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':r.rank+'위';
+      if(r.rank>3) rk.textContent=r.rank+'위';
+      const dot=document.createElement('i'); dot.className='pdot'; dot.style.background=r.p.col.fill; dot.style.borderColor=r.p.col.ring;
+      const nm=document.createElement('span'); nm.className='st-nm'; nm.textContent=r.p.name;
+      const pl=document.createElement('span'); pl.className='st-pl'; pl.textContent=r.played+'홀';
+      const tot=document.createElement('span'); tot.className='st-tot'; tot.textContent=r.total+'타';
+      const rel=document.createElement('span'); rel.className='st-rel '+(r.rel<0?'under':(r.rel>0?'over':'')); rel.textContent=relStr(r.rel);
+      row.appendChild(rk); row.appendChild(dot); row.appendChild(nm); row.appendChild(pl); row.appendChild(tot); row.appendChild(rel);
+      wrap.appendChild(row);
+    }
+    body.appendChild(wrap);
+  }
+  // summary chips (player 1)
+  const sum=(a,b)=>{ let s=0, any=false; for(let i=a;i<b;i++){ if(state.players[0].score[i]!=null){ s+=state.players[0].score[i]; any=true; } } return any?s:null; };
+  const outS=sum(0,9), inS=sum(9,18), totS=sumArr(state.players[0].score);
+  let parPlayed=0, anyP=false;
+  for(let i=0;i<18;i++){ if(state.players[0].score[i]!=null){ parPlayed+=c.holes[i][0]; anyP=true; } }
+  const sumWrap=document.createElement('div'); sumWrap.className='sc-sum';
+  const mk=(val,lab)=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=val; const sp=document.createElement('span'); sp.textContent=lab; d.appendChild(b); d.appendChild(sp); return d; };
+  sumWrap.appendChild(mk(outS==null?'-':String(outS),'OUT'));
+  sumWrap.appendChild(mk(inS==null?'-':String(inS),'IN'));
+  sumWrap.appendChild(mk(anyP?String(totS):'-','TOTAL'+(multi?'(P1)':'')));
+  sumWrap.appendChild(mk(anyP?relStr(totS-parPlayed):'-','Par 대비'));
+  body.appendChild(sumWrap);
+
+  // hole tables
+  const sections=[[0,9,'OUT (1~9)'],[9,18,'IN (10~18)']];
+  for(const [a,b,label] of sections){
+    const sec=document.createElement('div'); sec.className='sc-sec'; sec.textContent=label; body.appendChild(sec);
+    if(!multi){
+      const hdr=document.createElement('div'); hdr.className='sc-hdr';
+      ['홀','이름','Par','야드','타수','±','베스트'].forEach(t=>{ const s=document.createElement('span'); s.textContent=t; hdr.appendChild(s); });
+      body.appendChild(hdr);
+    } else {
+      const hdr=document.createElement('div'); hdr.className='sc-hdr mp'; hdr.style.gridTemplateColumns='40px 26px repeat('+state.players.length+',minmax(0,1fr))';
+      const s0=document.createElement('span'); s0.textContent='홀'; hdr.appendChild(s0);
+      const s1=document.createElement('span'); s1.textContent='Par'; hdr.appendChild(s1);
+      for(let i=0;i<state.players.length;i++){ const s=document.createElement('span'); s.textContent=String(i+1); s.title=state.players[i].name; hdr.appendChild(s); }
+      body.appendChild(hdr);
+    }
+    for(let i=a;i<b;i++){
+      const rec=c.holes[i];
+      const row=document.createElement('button'); row.type='button';
+      row.className='sc-row'+(i===state.idx?' cur':'');
+      if(!multi){
+        addCell(row, String(i+1), 'hno');
+        const nmc=addCell(row, rec[2], 'hname');
+        addCell(row, String(rec[0]), '');
+        addCell(row, String(rec[1]), 'yd');
+        const sc=me.score[i];
+        addCell(row, sc!=null?String(sc):'-', 'sc');
+        const rel=sc!=null?sc-rec[0]:null;
+        const rc=addCell(row, rel!=null?relStr(rel):'', 'rel'+(rel!=null&&rel<0?' under':(rel!=null&&rel>0?' over':'')));
+        const bk=parseInt(store.get('golf:'+c.id+':best:h'+(i+1)),10);
+        addCell(row, bk?String(bk):'-', 'bs');
+      } else {
+        row.className+=' mp'; row.style.gridTemplateColumns='40px 26px repeat('+state.players.length+',minmax(0,1fr))';
+        addCell(row, String(i+1), 'hno');
+        addCell(row, String(rec[0]), 'yd');
+        for(const p of state.players){ const sc=p.score[i]; addCell(row, sc!=null?String(sc):'-', 'sc'); }
+      }
+      row.addEventListener('click', ()=>{ snd.ui(); jumpToHole(i); });
+      body.appendChild(row);
+    }
+  }
+  // total row
+  const tot=document.createElement('div'); tot.className='sc-total';
+  const l=document.createElement('span'); l.textContent='TOTAL · Par '+c.par+' · '+c.yds.toLocaleString()+'야드';
+  const r=document.createElement('b'); r.textContent=(anyP?String(totS):'-')+(anyP?' ('+relStr(totS-parPlayed)+')':'');
+  tot.appendChild(l); tot.appendChild(r); body.appendChild(tot);
+  const hint=document.createElement('div'); hint.className='sc-hint';
+  hint.textContent= state.mode==='room' ? '방 경기에서는 홀을 건너뛸 수 없습니다.' : '홀을 누르면 그 홀로 바로 이동해 이어서 치거나 다시 도전할 수 있어요.';
+  body.appendChild(hint);
+  // new round button state reset
+  const nb=$('btnNewRound'); if(nb){ nb.textContent='새 라운드'; nb.classList.remove('danger'); }
+}
+
+/* ---- map preview ---- */
+function openMap(){
+  if(!state.hole) return;
+  const h=state.hole, c=state.course;
+  el['mpTitle'].textContent=(state.idx<9?'OUT ':'IN ')+(state.idx+1)+'번 홀 · '+h.nm;
+  el['mpSub'].textContent=c.kr+' · Par '+h.par+' · '+h.yds+'야드';
+  renderMap();
+  openOv('ovMap');
+}
+function renderMap(){
+  const cv=$('mapCanvas'); if(!cv||!state.terrain) return;
+  const h=state.hole, cc=state.course;
+  const availW=Math.min(500, (window.innerWidth||390)-64);
+  const availH=Math.max(240, Math.min((window.innerHeight||780)*0.56, 620));
+  const ar=W/h.H;
+  let cw=availW, ch=cw/ar; if(ch>availH){ ch=availH; cw=ch*ar; }
+  const dpr=Math.min(2, window.devicePixelRatio||1);
+  cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr);
+  cv.style.width=cw+'px'; cv.style.height=ch+'px';
+  const x=cv.getContext('2d');
+  x.setTransform(dpr,0,0,dpr,0,0);
+  x.fillStyle='#1b4a2c'; x.fillRect(0,0,cw,ch);
+  x.drawImage(state.terrain, 0,0, state.terrain.width, state.terrain.height, 0,0,cw,ch);
+  const sx=cw/W, sy=ch/h.H;
+  // tee marker
+  x.fillStyle='#fff'; x.strokeStyle='#14432a'; x.lineWidth=1.5;
+  x.beginPath(); x.arc(h.tee.x*sx, h.tee.y*sy, 5, 0, TAU); x.fill(); x.stroke();
+  // cup marker
+  x.fillStyle='#ffd23f'; x.beginPath(); x.arc(h.cup.x*sx, h.cup.y*sy, 5.5, 0, TAU); x.fill(); x.stroke();
+  // balls
+  for(const p of state.players){ x.beginPath(); x.arc(p.x*sx, p.y*sy, 4, 0, TAU); x.fillStyle=p.col.fill; x.fill(); x.strokeStyle='#0d2a1a'; x.lineWidth=1.2; x.stroke(); }
+  const d=$('mapDesc'); if(d) d.textContent=h.desc||'';
+  const lg=$('mapLegend'); if(lg){
+    lg.textContent='';
+    const items=[['페어웨이',cc.pal.f1],['러프',cc.pal.r1],['그린',cc.pal.g1],['벙커',cc.pal.s1],['워터',cc.pal.w1]];
+    for(const [nm,col] of items){ const s=document.createElement('span'); s.className='lg'; const i=document.createElement('i'); i.style.background=col; s.appendChild(i); s.appendChild(document.createTextNode(nm)); lg.appendChild(s); }
+  }
+}
+
+/* ---- leaderboard ---- */
+async function openBoard(tab){
+  state.boardTab=tab||state.boardTab||'augusta';
+  renderBoard();
+  openOv('ovBoard');
+  refreshBoard();
+}
+function renderLocalBoard(c, list){
+  const info=document.createElement('div'); info.className='lb-info';
+  info.textContent=c.kr+' · Par '+c.par+' · '+c.yds.toLocaleString()+'야드 — 이 기기에 저장된 기록';
+  list.appendChild(info);
+  const best=parseInt(store.get('golf:'+c.id+':best'),10);
+  const card=document.createElement('div'); card.className='lb-best';
+  const ct=document.createElement('div'); ct.className='lb-best-t'; ct.textContent='18홀 완주 베스트 (이 기기)';
+  card.appendChild(ct);
+  if(best){
+    const row=document.createElement('div'); row.className='lb-row me';
+    const rk=document.createElement('span'); rk.className='lb-rk'; rk.textContent='🥇';
+    const nm=document.createElement('span'); nm.className='lb-nm'; nm.textContent='내 베스트';
+    const tot=document.createElement('span'); tot.className='lb-tot'; tot.textContent=best+'타';
+    const tp=best-c.par;
+    const rel=document.createElement('span'); rel.className='lb-rel '+(tp<0?'under':(tp>0?'over':'')); rel.textContent=relStr(tp);
+    row.appendChild(rk); row.appendChild(nm); row.appendChild(tot); row.appendChild(rel);
+    card.appendChild(row);
+  } else {
+    const em=document.createElement('div'); em.className='lb-empty'; em.textContent='아직 18홀 완주 기록이 없어요. 첫 라운딩에 도전해 보세요!';
+    card.appendChild(em);
+  }
+  list.appendChild(card);
+
+  let anyHole=false;
+  const grid=document.createElement('div'); grid.className='lb-hole-grid';
+  for(let i=0;i<18;i++){
+    const rec=c.holes[i]; const bk=parseInt(store.get('golf:'+c.id+':best:h'+(i+1)),10);
+    if(bk) anyHole=true;
+    const cell=document.createElement('div'); cell.className='lb-hole'+(bk?'':' none');
+    const hn=document.createElement('span'); hn.textContent=(i+1)+'홀 · Par '+rec[0];
+    const hv=document.createElement('b'); hv.textContent=bk?String(bk)+'타':'—';
+    cell.appendChild(hn); cell.appendChild(hv);
+    grid.appendChild(cell);
+  }
+  const hcard=document.createElement('div'); hcard.className='lb-best';
+  const ht=document.createElement('div'); ht.className='lb-best-t'; ht.textContent='홀별 베스트 (18홀)';
+  hcard.appendChild(ht);
+  if(anyHole) hcard.appendChild(grid);
+  else { const em2=document.createElement('div'); em2.className='lb-empty'; em2.textContent='아직 홀별 기록이 없어요.'; hcard.appendChild(em2); }
+  list.appendChild(hcard);
+
+  const nt=document.createElement('div'); nt.className='lb-note';
+  nt.textContent='기록은 이 기기의 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 기록도 사라져요.';
+  list.appendChild(nt);
+}
+function renderBoard(){
+  const tabs=$('boardTabs'), list=$('boardList'); if(!tabs||!list) return;
+  tabs.textContent='';
+  for(const c of COURSES){
+    const b=document.createElement('button'); b.type='button'; b.className='chip'+(state.boardTab===c.id?' on':'');
+    b.textContent=c.kr; b.addEventListener('click', ()=>{ snd.ui(); state.boardTab=c.id; renderBoard(); });
+    tabs.appendChild(b);
+  }
+  list.textContent='';
+  const c=byId(state.boardTab); if(!c) return;
+  if(STATIC){ renderLocalBoard(c, list); return; }
+  const rows=state.boardCache[state.boardTab]||[];
+  const info=document.createElement('div'); info.className='lb-info';
+  info.textContent=c.kr+' · Par '+c.par+' · '+c.yds.toLocaleString()+'야드 — 18홀 완주 기록';
+  list.appendChild(info);
+  if(!state.apiOk){
+    const off=document.createElement('div'); off.className='lb-off'; off.textContent='온라인 서버에 연결되지 않았어요. (공유된 미니 앱에서 사용할 수 있습니다)';
+    list.appendChild(off);
+  }
+  if(!rows.length){
+    const em=document.createElement('div'); em.className='lb-empty'; em.textContent='아직 기록이 없습니다. 18홀을 완주하면 기록이 자동으로 등록됩니다!';
+    list.appendChild(em);
+  } else {
+    rows.forEach((r,i)=>{
+      const row=document.createElement('div'); row.className='lb-row'+(r.me?' me':'');
+      const rk=document.createElement('span'); rk.className='lb-rk';
+      rk.textContent = i===0?'🥇':i===1?'🥈':i===2?'🥉':String(r.rank||(i+1))+'위';
+      const nm=document.createElement('span'); nm.className='lb-nm'; nm.textContent=r.nickname;
+      if(r.me){ const me=document.createElement('em'); me.className='lb-me'; me.textContent='나'; nm.appendChild(me); }
+      const tot=document.createElement('span'); tot.className='lb-tot'; tot.textContent=r.totalStrokes+'타';
+      const tp=r.toPar;
+      const rel=document.createElement('span'); rel.className='lb-rel '+(tp<0?'under':(tp>0?'over':'')); rel.textContent=relStr(tp);
+      row.appendChild(rk); row.appendChild(nm); row.appendChild(tot); row.appendChild(rel);
+      list.appendChild(row);
+    });
+  }
+  const nt=document.createElement('div'); nt.className='sc-hint';
+  nt.textContent='순위: Par 대비 타수 순 · 동타는 먼저 달성한 기록 우선';
+  list.appendChild(nt);
+}
+async function refreshBoard(){
+  if(STATIC){ if(ovOpen('ovBoard')) renderBoard(); return; }
+  const r=await apiGet('leaderboard');
+  if(r && r.ok && r.courses){ state.boardCache=r.courses; state.boardYou=r.you||''; }
+  if(ovOpen('ovBoard')) renderBoard();
+}
+
+/* ---- rooms ---- */
+async function openRoom(){
+  if(STATIC){ toast('친구와 실시간 방 경기는 Pickle 앱에서 사용할 수 있어요'); return; }
+  renderRoom();
+  openOv('ovRoom');
+  if(state.room) { await roomFetch(true); }
+}
+function renderRoom(){
+  const body=$('roomBody'); if(!body) return;
+  body.textContent='';
+  if(!state.room){
+    // create + join forms
+    const mkSec=(t)=>{ const d=document.createElement('div'); d.className='su-sec'; d.textContent=t; return d; };
+    const nick=(state.nick&&state.nick!=='나')?state.nick:storeSession.get('golf:nick')||'';
+    // create
+    body.appendChild(mkSec('방 만들기 (내가 방장)'));
+    const cBox=document.createElement('div'); cBox.className='room-card';
+    const cTabs=document.createElement('div'); cTabs.className='chips';
+    let selCourse=state.course?state.course.id:(state.boardTab||'augusta');
+    const buildTabs=()=>{
+      cTabs.textContent='';
+      for(const c of COURSES){
+        const b=document.createElement('button'); b.type='button'; b.className='chip'+(selCourse===c.id?' on':'');
+        b.textContent=c.kr; b.addEventListener('click', ()=>{ snd.ui(); selCourse=c.id; buildTabs(); });
+        cTabs.appendChild(b);
+      }
+    };
+    buildTabs();
+    const cInp=document.createElement('input'); cInp.className='inp'; cInp.maxLength=10; cInp.placeholder='닉네임 (예: 왕주)'; cInp.value=nick;
+    cInp.setAttribute('aria-label','방장 닉네임');
+    const cBtn=document.createElement('button'); cBtn.className='btn gold'; cBtn.type='button'; cBtn.textContent='방 만들기 · 코드 받기';
+    cBtn.addEventListener('click', async ()=>{
+      snd.ui();
+      const nk=(cInp.value||'').trim()||'플레이어'; state.nick=nk; storeSession.set('golf:nick',nk); saveProfile(nk);
+      cBtn.disabled=true; cBtn.textContent='방 만드는 중…';
+      const r=await roomCreate(selCourse, nk);
+      if(!r || !r.ok){ cBtn.disabled=false; cBtn.textContent='방 만들기 · 코드 받기'; toast((r&&r.error)||'방을 만들 수 없어요 (온라인 서버 필요)'); }
+    });
+    cBox.appendChild(cTabs); cBox.appendChild(cInp); cBox.appendChild(cBtn);
+    body.appendChild(cBox);
+    // join
+    body.appendChild(mkSec('방 참여하기 (친구 코드 입력)'));
+    const jBox=document.createElement('div'); jBox.className='room-card';
+    const jInp=document.createElement('input'); jInp.className='inp code'; jInp.maxLength=5; jInp.placeholder='방 코드 5자리'; jInp.autocapitalize='characters';
+    jInp.setAttribute('aria-label','방 코드');
+    const nInp=document.createElement('input'); nInp.className='inp'; nInp.maxLength=10; nInp.placeholder='닉네임'; nInp.value=nick;
+    nInp.setAttribute('aria-label','참여 닉네임');
+    const jBtn=document.createElement('button'); jBtn.className='btn'; jBtn.type='button'; jBtn.textContent='방 참여하기';
+    jBtn.addEventListener('click', async ()=>{
+      snd.ui();
+      const code=(jInp.value||'').trim().toUpperCase(); const nk=(nInp.value||'').trim()||'플레이어';
+      if(code.length<4){ toast('방 코드를 정확히 입력해 주세요'); return; }
+      state.nick=nk; storeSession.set('golf:nick',nk); saveProfile(nk);
+      jBtn.disabled=true; jBtn.textContent='참여하는 중…';
+      const r=await roomJoin(code, nk);
+      if(!r || !r.ok){ jBtn.disabled=false; jBtn.textContent='방 참여하기'; toast((r&&r.error)||'참여할 수 없어요. 코드를 확인해 주세요'); }
+    });
+    jBox.appendChild(jInp); jBox.appendChild(nInp); jBox.appendChild(jBtn);
+    body.appendChild(jBox);
+    const tip=document.createElement('div'); tip.className='su-tip';
+    tip.textContent='한 방은 최대 4명. 각자 자기 폰에서 같은 방 코드로 참여해 같은 코스를 18홀 돌면, 방 안에서 실시간 스코어카드와 순위가 함께 갱신됩니다.';
+    body.appendChild(tip);
+    return;
+  }
+  // room view
+  const rm=state.room;
+  const c=byId(rm.courseId);
+  const code=document.createElement('div'); code.className='room-code';
+  code.appendChild(document.createTextNode('방 코드 '));
+  const b=document.createElement('b'); b.textContent=rm.id; code.appendChild(b);
+  body.appendChild(code);
+  const cinfo=document.createElement('div'); cinfo.className='lb-info';
+  cinfo.textContent=(c?c.kr:'코스')+' · Par '+(c?c.par:'-')+' · '+(c?c.yds.toLocaleString()+'야드':'')+' · '+rm.players.length+'/'+MAX_ROOM+'명';
+  body.appendChild(cinfo);
+  // standings
+  const stand=document.createElement('div'); stand.className='stand';
+  for(const pl of rm.players){
+    const row=document.createElement('div'); row.className='st-row'+(pl.me?' me':'');
+    const rk=document.createElement('span'); rk.className='st-rk'; rk.textContent = pl.rank===1?'🥇':pl.rank===2?'🥈':pl.rank===3?'🥉':pl.rank+'위';
+    const pi=rm.players.indexOf(pl);
+    const dot=document.createElement('i'); dot.className='pdot'; dot.style.background=COLORS[pi%4].fill; dot.style.borderColor=COLORS[pi%4].ring;
+    const nm=document.createElement('span'); nm.className='st-nm'; nm.textContent=pl.nickname+(pl.me?' (나)':'');
+    const pls=document.createElement('span'); pls.className='st-pl'; pls.textContent=pl.played+'/18홀';
+    const tot=document.createElement('span'); tot.className='st-tot'; tot.textContent=(pl.played?pl.total+'타':'-');
+    const rel=document.createElement('span'); rel.className='st-rel '+(pl.toPar<0?'under':(pl.toPar>0?'over':'')); rel.textContent=(pl.played?relStr(pl.toPar):'E');
+    row.appendChild(rk); row.appendChild(dot); row.appendChild(nm); row.appendChild(pls); row.appendChild(tot); row.appendChild(rel);
+    stand.appendChild(row);
+  }
+  body.appendChild(stand);
+  // room scorecard table
+  const wrap=document.createElement('div'); wrap.className='room-tbl-wrap';
+  const tbl=document.createElement('table'); tbl.className='room-tbl';
+  const thead=document.createElement('thead'); const hr=document.createElement('tr');
+  const th0=document.createElement('th'); th0.className='sticky'; th0.textContent='홀'; hr.appendChild(th0);
+  for(let i=1;i<=18;i++){ const th=document.createElement('th'); th.textContent=String(i); if(i===9) th.className='sep'; hr.appendChild(th); }
+  const thT=document.createElement('th'); thT.textContent='합'; hr.appendChild(thT);
+  thead.appendChild(hr); tbl.appendChild(thead);
+  const tb=document.createElement('tbody');
+  rm.players.forEach((pl,pi)=>{
+    const tr=document.createElement('tr'); if(pl.me) tr.className='me';
+    const td0=document.createElement('td'); td0.className='sticky';
+    const dot=document.createElement('i'); dot.className='pdot'; dot.style.background=COLORS[pi%4].fill; dot.style.borderColor=COLORS[pi%4].ring;
+    td0.appendChild(dot); td0.appendChild(document.createTextNode(' '+pl.nickname.slice(0,5)));
+    tr.appendChild(td0);
+    for(let i=1;i<=18;i++){ const td=document.createElement('td'); const v=pl.holes&&pl.holes[String(i)]; td.textContent=(v!=null?String(v):'·'); if(i===9) td.className='sep'; tr.appendChild(td); }
+    const tdT=document.createElement('td'); tdT.className='tot'; tdT.textContent=pl.played?String(pl.total):'-'; tr.appendChild(tdT);
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); wrap.appendChild(tbl); body.appendChild(wrap);
+  // buttons
+  const rb=document.createElement('div'); rb.className='rowbtns';
+  const meP=rm.players.find(p=>p.me);
+  const myPlayed=meP?meP.played:0;
+  const go=document.createElement('button'); go.className='btn gold grow'; go.type='button';
+  go.textContent = myPlayed>=18 ? '다시 라운딩 (1번 홀)' : (myPlayed>0 ? ('이어서 라운딩 ('+(myPlayed+1)+'번 홀)') : '라운딩 시작 (1번 홀)');
+  go.addEventListener('click', ()=>{ snd.ui(); startRoomRound(); });
+  const rf=document.createElement('button'); rf.className='btn light'; rf.type='button'; rf.textContent='↻ 새로고침';
+  rf.addEventListener('click', ()=>{ snd.ui(); roomFetch(false); });
+  const lv=document.createElement('button'); lv.className='btn light'; lv.type='button'; lv.textContent='나가기';
+  lv.addEventListener('click', ()=>{ snd.ui(); state.room=null; stopRoomPoll(); renderRoom(); });
+  rb.appendChild(go); rb.appendChild(rf); rb.appendChild(lv);
+  body.appendChild(rb);
+  const tip=document.createElement('div'); tip.className='su-tip';
+  tip.textContent='방 코드를 친구에게 알려 주세요. 친구가 각자 폰에서 같은 코드로 참여하면 이 표가 실시간으로 채워집니다.';
+  body.appendChild(tip);
+}
+function startRoomPoll(){
+  stopRoomPoll();
+  state.roomPoll=setInterval(()=>{ if(state.room && document.visibilityState==='visible' && (ovOpen('ovRoom') || state.mode==='room')) roomFetch(true); }, 4000);
+}
+function stopRoomPoll(){ if(state.roomPoll){ clearInterval(state.roomPoll); state.roomPoll=null; } }
+
+/* ---------------- backend API ---------------- */
+async function apiGet(path){
+  if(STATIC) return {ok:false, offline:true, static:true};
+  try{
+    const r=await fetch('api/'+path, {headers:{'Accept':'application/json'}});
+    const j=await r.json().catch(()=>({}));
+    state.apiOk=true;
+    return Object.assign({ok:r.ok, status:r.status}, j);
+  }catch(e){ state.apiOk=false; return {ok:false, offline:true}; }
+}
+async function apiPost(path, body){
+  if(STATIC) return {ok:false, offline:true, static:true};
+  try{
+    const r=await fetch('api/'+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body||{})});
+    const j=await r.json().catch(()=>({}));
+    state.apiOk=true;
+    return Object.assign({ok:r.ok, status:r.status}, j);
+  }catch(e){ state.apiOk=false; return {ok:false, offline:true}; }
+}
+async function loadProfile(){
+  let nk=storeSession.get('golf:nick');
+  const r=await apiGet('me');
+  if(r && r.ok && r.nickname){ state.nick=r.nickname; storeSession.set('golf:nick', r.nickname); }
+  else if(nk){ state.nick=nk; }
+  else state.nick='나';
+  if(!state.nick) state.nick='나';
+}
+function saveProfile(nick){
+  storeSession.set('golf:nick', nick);
+  if(state.nickSaved===nick) return;
+  state.nickSaved=nick;
+  apiPost('me', {nickname:nick});
+}
+function roomApply(r, msg){
+  if(r && r.ok && r.room){ state.room=r.room; }
+  else if(msg) toast(msg);
+}
+async function roomCreate(courseId, nick){
+  const r=await apiPost('room', {courseId, nickname:nick});
+  if(r && r.ok && r.room){ state.room=r.room; state.roomNick=nick; startRoomPoll(); renderRoom(); }
+  return r;
+}
+async function roomJoin(code, nick){
+  const r=await apiPost('room/'+encodeURIComponent(code)+'/join', {nickname:nick});
+  if(r && r.ok && r.room){ state.room=r.room; state.roomNick=nick; startRoomPoll(); renderRoom(); }
+  return r;
+}
+async function roomFetch(silent){
+  if(!state.room) return null;
+  const r=await apiGet('room/'+encodeURIComponent(state.room.id));
+  if(r && r.ok && r.room){ state.room=r.room; if(ovOpen('ovRoom')) renderRoom(); if(state.mode==='room') updateRoomLine(); }
+  else if(!silent) toast((r&&r.error)||'방 정보를 불러오지 못했어요');
+  return r;
+}
+async function roomPostHole(holeNo, strokes, me){
+  if(!state.room) return;
+  const par = (state.hole && state.hole.idx===holeNo-1) ? state.hole.par : 4;
+  const r=await apiPost('room/'+encodeURIComponent(state.room.id)+'/hole', {hole:holeNo, strokes:strokes, par:par, nickname:me.name});
+  if(r && r.ok && r.room){
+    state.room=r.room;
+    if(ovOpen('ovRoom')) renderRoom();
+    updateRoomLine(me);
+  } else if(r && r.error){ toast(r.error); }
+}
+function updateRoomLine(me){
+  const line=$('doneRoomLine'); if(!line||!state.room) return;
+  const meP=state.room.players.find(p=>p.me);
+  if(meP){ line.textContent='방 순위 '+meP.rank+'위 / '+state.room.players.length+'명 · '+meP.played+'/18홀 '+(meP.played?relStr(meP.toPar):''); }
+}
+function startRoomRound(){
+  if(!state.room) return;
+  const c=byId(state.room.courseId); if(!c) return;
+  const meP=state.room.players.find(p=>p.me);
+  if(!meP){ toast('방 정보를 다시 불러와 주세요'); roomFetch(true); return; }
+  const pi=state.room.players.indexOf(meP);
+  state.course=c; state.mode='room';
+  const p=makePlayer(meP.nickname, pi, true);
+  const scores=new Array(18).fill(null);
+  if(meP.holes){ for(let i=1;i<=18;i++){ const v=meP.holes[String(i)]; if(v!=null) scores[i-1]=v; } }
+  let start=scores.findIndex(s=>s==null);
+  if(start<0){ scores.fill(null); start=0; }
+  p.score=scores;
+  state.players=[p];
+  state.roundComplete=false; state.newBest=false; state.roundTotal=0;
+  state.view='game';
+  closeAllOv();
+  startRoomPoll();
+  loadHole(start);
+}
+
+/* ---------------- render ---------------- */
+function spawnParticles(x,y,type,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*TAU, sp=(type==='confetti'?6+Math.random()*10:(type==='splash'?5+Math.random()*7:3+Math.random()*5));
+    const cols = type==='confetti'? ['#ffd23f','#ffffff','#f05c8e','#7ee06a','#5cc8ff'] : type==='splash'? ['#bfe8ff','#5cb8ef','#ffffff'] : type==='sand'? ['#f3e2b5','#d9c28f'] : ['#3f9b5c','#2a7444'];
+    state.particles.push({x,y,vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-(type==='confetti'?7:4), life:type==='confetti'?1.5:.8, max:type==='confetti'?1.5:.8, size:type==='confetti'?.55:.38, col:cols[Math.floor(Math.random()*cols.length)], g:type==='confetti'?16:22});
+  }
+}
+function updateParticles(dt){
+  const ps=state.particles;
+  for(let i=ps.length-1;i>=0;i--){
+    const p=ps[i]; p.life-=dt; if(p.life<=0){ ps.splice(i,1); continue; }
+    p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+  }
+}
+function drawParticles(c){
+  for(const p of state.particles){
+    c.globalAlpha=Math.max(0, Math.min(1, p.life/p.max*1.4));
+    c.fillStyle=p.col; c.beginPath(); c.arc(p.x,p.y,p.size,0,TAU); c.fill();
+  }
+  c.globalAlpha=1;
+}
+function drawWaterAnim(c){
+  const h=state.hole; if(!h) return;
+  const t=state.time;
+  c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=.38; c.lineCap='round';
+  for(const e of h.waters){
+    if(e.x < state.cam.x-state.cw/state.zoom/2-30 || e.x > state.cam.x+state.cw/state.zoom/2+30 || e.y < state.cam.y-state.ch/state.zoom/2-30 || e.y > state.cam.y+state.ch/state.zoom/2+30) continue;
+    c.save(); c.translate(e.x,e.y); c.rotate(e.rot||0);
+    for(let k=0;k<2;k++){
+      const ph=t*.9 + k*2.1 + e.x*.07;
+      const yy=Math.sin(ph)*e.ry*.35 + (k?e.ry*.25:-e.ry*.2);
+      const xx=Math.cos(ph)*e.rx*.2;
+      c.beginPath(); c.moveTo(xx-e.rx*.35, yy); c.quadraticCurveTo(xx, yy-.9+e.ry*.05, xx+e.rx*.35, yy); c.stroke();
+    }
+    c.restore();
+  }
+}
+function drawCupFlag(c){
+  const h=state.hole, p=h.cup;
+  c.fillStyle='#1e2d26'; c.beginPath(); c.arc(p.x,p.y,CUP_R,0,TAU); c.fill();
+  c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=.35; c.stroke();
+  c.fillStyle='rgba(0,0,0,.4)'; c.beginPath(); c.arc(p.x+.15,p.y+.18,CUP_R*.6,0,TAU); c.fill();
+  // pole
+  c.strokeStyle='#f8f4e6'; c.lineWidth=.48; c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x,p.y-7.6); c.stroke();
+  // flag
+  const t=state.time*5.0, wav=Math.sin(t)*.5, wav2=Math.sin(t+1.6)*.3, w=3.0, hg=2.1, top=p.y-7.6;
+  c.fillStyle='#ffd23f';
+  c.beginPath();
+  c.moveTo(p.x, top);
+  c.quadraticCurveTo(p.x+w*.55+wav*.5, top+hg*.12+wav2*.4, p.x+w+wav*.35, top+hg*.5);
+  c.quadraticCurveTo(p.x+w*.55-wav*.3, top+hg*.86, p.x, top+hg+.1);
+  c.closePath(); c.fill();
+  c.strokeStyle='rgba(60,40,0,.4)'; c.lineWidth=.16; c.stroke();
+}
+function drawTrail(c){
+  const tr=state.trail; if(!tr.length) return;
+  for(let i=0;i<tr.length;i++){
+    const t=tr[i]; if(t.a<=0) continue;
+    c.globalAlpha=Math.max(0,t.a)*.55; c.fillStyle='#ffffff';
+    c.beginPath(); c.arc(t.x,t.y,.36+(i/tr.length)*.25,0,TAU); c.fill();
+  }
+  c.globalAlpha=1;
+}
+function drawBalls(c){
+  const n=state.players.length;
+  // resting balls first, active ball last
+  for(let k=0;k<n;k++){
+    const i=(state.turn+ k)%n; const p=state.players[i];
+    const z=p.z||0;
+    const sh=1/(1+z*.09);
+    c.globalAlpha=.30*sh; c.fillStyle='#000';
+    c.beginPath(); c.ellipse(p.x+.32, p.y+.48, BALL_R*1.18*sh, BALL_R*.72*sh, 0, 0, TAU); c.fill();
+    c.globalAlpha=1;
+    if(p.holed){
+      // ball resting beside the cup
+      const side = (i%2? 1:-1);
+      c.beginPath(); c.arc(p.x + side*2.0*Math.ceil((i+1)/2), p.y + 1.1, BALL_R*.85, 0, TAU);
+      c.fillStyle=p.col.fill; c.fill(); c.strokeStyle=p.col.ring; c.lineWidth=.2; c.stroke();
+      continue;
+    }
+    const by=p.y - z*.95, br=BALL_R*(1+z*.013);
+    c.beginPath(); c.arc(p.x, by, br, 0, TAU);
+    c.fillStyle=p.col.fill; c.fill();
+    c.lineWidth=.24; c.strokeStyle=p.col.ring; c.stroke();
+    c.beginPath(); c.arc(p.x-br*.3, by-br*.32, br*.32, 0, TAU);
+    c.fillStyle=p.col.key==='white'? 'rgba(255,255,255,.95)':'rgba(255,255,255,.6)'; c.fill();
+  }
+  // active player ring / aim origin
+  if(state.phase==='aim' || state.phase==='drag'){
+    const p=curPlayer();
+    if(p && !p.holed){
+      const pulse=.5+.5*Math.sin(state.time*4.2);
+      c.strokeStyle='rgba(255,255,255,'+(0.28+0.32*pulse)+')'; c.lineWidth=.28;
+      c.beginPath(); c.arc(p.x, p.y, 1.9+pulse*.5, 0, TAU); c.stroke();
+    }
+  }
+}
+function drawAim(c){
+  const d=state.drag, p=curPlayer(); if(!d||!d.valid||!p) return;
+  const pv=state.preview;
+  if(pv){
+    const pts=pv.pts;
+    for(let i=3;i<pts.length;i+=3){
+      c.beginPath(); c.arc(pts[i].x, pts[i].y, .36, 0, TAU);
+      c.fillStyle=(i%6===0)?'rgba(20,67,42,.7)':'rgba(255,255,255,.9)'; c.fill();
+    }
+    const e=pts[pts.length-1];
+    c.strokeStyle=pv.hazard?'#ff5a4e':'#fffbea'; c.lineWidth=.42;
+    c.beginPath(); c.arc(e.x,e.y,1.4,0,TAU); c.stroke();
+    if(pv.hazard){
+      c.beginPath(); c.moveTo(e.x-.9,e.y-.9); c.lineTo(e.x+.9,e.y+.9); c.moveTo(e.x+.9,e.y-.9); c.lineTo(e.x-.9,e.y+.9); c.stroke();
+    }
+  }
+  const b=worldFromScreen(d.px, d.py);
+  c.strokeStyle='rgba(255,210,63,.9)'; c.lineWidth=.38; c.setLineDash([1.2,1.0]);
+  c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(b.x,b.y); c.stroke(); c.setLineDash([]);
+  const pw=d.power;
+  c.beginPath(); c.arc(p.x, p.y, 2.2+pw*1.5, -Math.PI/2, -Math.PI/2+TAU*Math.max(.03,pw));
+  c.lineWidth=.62; c.strokeStyle=powerColor(pw); c.lineCap='round'; c.stroke(); c.lineCap='butt';
+  if(pw>.02){
+    c.strokeStyle='rgba(255,255,255,.6)'; c.lineWidth=.3;
+    c.beginPath(); c.moveTo(p.x+d.dirx*1.6, p.y+d.diry*1.6); c.lineTo(p.x+d.dirx*6.2, p.y+d.diry*6.2); c.stroke();
+  }
+}
+function roundRectPath(c,x,y,w,h,r){
+  const rr=Math.min(r, w/2, h/2);
+  c.beginPath();
+  c.moveTo(x+rr,y); c.lineTo(x+w-rr,y); c.quadraticCurveTo(x+w,y,x+w,y+rr);
+  c.lineTo(x+w,y+h-rr); c.quadraticCurveTo(x+w,y+h,x+w-rr,y+h);
+  c.lineTo(x+rr,y+h); c.quadraticCurveTo(x,y+h,x,y+h-rr);
+  c.lineTo(x,y+rr); c.quadraticCurveTo(x,y,x+rr,y);
+  c.closePath();
+}
+/* 조준 중 공 앞(발사 방향)에 예상 비거리 배지 */
+function drawAimDistanceBadge(){
+  const d=state.drag, p=curPlayer(), pv=state.preview;
+  if(!ctx || !d || !d.valid || !p || !pv) return;
+  const cw=state.cw, ch=state.ch, dpr=state.dpr;
+  const bsx=(p.x-state.cam.x)*state.zoom + cw/2;
+  const bsy=(p.y-state.cam.y)*state.zoom + ch/2;
+  const yd=Math.round(pv.dist);
+  const hz=pv.hazard;
+  const txt=(hz?'⚠ ':'')+yd+' yd';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.save();
+  ctx.font='800 15px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  const tw=ctx.measureText(txt).width;
+  const bh=30, padX=12;
+  const bw=Math.max(48, Math.ceil(tw + padX*2));
+  const off=52; // 공에서 발사 방향 앞쪽 픽셀 거리
+  let bx=bsx + d.dirx*off;
+  let by=bsy + d.diry*off;
+  const m=8;
+  bx=clamp(bx, bw/2+m, cw-bw/2-m);
+  by=clamp(by, bh/2+m, ch-bh/2-m);
+  // 공 → 배지 연결선(옅게)
+  ctx.strokeStyle='rgba(255,251,234,.7)'; ctx.lineWidth=1.6; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(bsx, bsy); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+  // 둥근 배지: 진한 반투명 + 흰 글씨
+  const x=bx-bw/2, y=by-bh/2;
+  ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=9; ctx.shadowOffsetY=2;
+  roundRectPath(ctx, x, y, bw, bh, bh/2);
+  ctx.fillStyle= hz ? 'rgba(120,26,18,.90)' : 'rgba(14,36,24,.86)';
+  ctx.fill();
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.lineWidth=1.6; ctx.strokeStyle= hz ? 'rgba(255,140,120,.95)' : 'rgba(255,210,63,.9)';
+  ctx.stroke();
+  ctx.fillStyle='#ffffff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(txt, bx, by+0.5);
+  ctx.restore();
+}
+function draw(){
+  if(!ctx||!state.hole||!state.terrain) return;
+  const cw=state.cw, ch=state.ch, dpr=state.dpr;
+  const z=state.zoom*dpr;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#143a23'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(z,0,0,z, cw*dpr/2 - state.cam.x*z, ch*dpr/2 - state.cam.y*z);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(state.terrain, 0,0, state.terrain.width, state.terrain.height, 0,0, W, state.hole.H);
+  drawWaterAnim(ctx);
+  drawCupFlag(ctx);
+  drawTrail(ctx);
+  drawBalls(ctx);
+  if(state.phase==='drag') drawAim(ctx);
+  drawParticles(ctx);
+  if(state.phase==='drag') drawAimDistanceBadge();
+}
+function worldFromScreen(sx, sy){
+  return {x: state.cam.x + (sx-state.cw/2)/state.zoom, y: state.cam.y + (sy-state.ch/2)/state.zoom};
+}
+function updateCamera(dt){
+  const p=curPlayer(), h=state.hole; if(!p||!h) return;
+  const vw=state.cw/state.zoom, vh=state.ch/state.zoom;
+  let tx=p.x, ty=p.y;
+  if(state.phase==='fly'||state.phase==='roll'){ tx+=p.vx*.20; ty+=p.vy*.20; }
+  else if(state.phase==='drag'&&state.drag&&state.drag.valid){ tx+=state.drag.dirx*5; ty+=state.drag.diry*5; }
+  const loX=Math.min(vw/2, W/2), hiX=Math.max(W-vw/2, W/2);
+  const loY=Math.min(vh/2, h.H/2), hiY=Math.max(h.H-vh/2, h.H/2);
+  tx=clamp(tx, loX, hiX); ty=clamp(ty, loY, hiY);
+  if(!state.camInit){ state.cam.x=tx; state.cam.y=ty; state.camInit=true; }
+  else { const k=1-Math.exp(-5.5*dt); state.cam.x+=(tx-state.cam.x)*k; state.cam.y+=(ty-state.cam.y)*k; }
+}
+function update(dt){
+  state.time+=dt;
+  if(state.view!=='game' || !state.hole) return;
+  if(state.phase==='fly'||state.phase==='roll'){
+    const steps=Math.min(14, Math.max(1, Math.ceil(dt/(1/240))));
+    const sdt=dt/steps;
+    for(let i=0;i<steps && (state.phase==='fly'||state.phase==='roll'); i++) stepBall(sdt);
+    state.trailT=(state.trailT||0)-dt;
+    if(state.trailT<=0){ state.trailT=.03; const p=curPlayer(); state.trail.push({x:p.x,y:p.y,a:1}); if(state.trail.length>26) state.trail.shift(); }
+  }
+  if(state.phase==='pause' && state.time>=state.pauseUntil){
+    state.turn=state.nextTurn; state.phase='aim'; autoClub(); updateHud(); state.camInit=false;
+  }
+  for(const t of state.trail) t.a-=dt*1.3;
+  updateParticles(dt);
+  updateCamera(dt);
+  if(state.phase==='banner' && state.doneAutoAt && state.time>=state.doneAutoAt && !document.querySelector('.ov.on')){
+    nextHole();
+  }
+  if(state.toastUntil && state.time>state.toastUntil){ state.toastUntil=0; if(elToast){ elToast.classList.remove('on'); elToast.hidden=true; } }
+  if(state.introUntil && state.time>state.introUntil){ state.introUntil=0; if(elIntro) elIntro.classList.remove('on'); }
+  state.miniT=(state.miniT||0)-dt;
+  if(state.miniT<=0){ state.miniT=.12; drawMinimap(); }
+  const rem=Math.max(0, Math.round(Math.hypot(curPlayer().x-state.hole.cup.x, curPlayer().y-state.hole.cup.y)));
+  if(rem!==state._remShown){ state._remShown=rem; if(el['hRem']) el['hRem'].textContent='남은 '+rem+'야드'; }
+}
+
+/* ---------------- input ---------------- */
+function bindCanvasInput(){
+  canvas.addEventListener('pointerdown', e=>{
+    if(state.view!=='game'||!state.hole) return;
+    snd.init();
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    const r=canvas.getBoundingClientRect();
+    const sx=e.clientX-r.left, sy=e.clientY-r.top;
+    if(state.phase==='banner'){ if(state.doneAutoAt) nextHole(); return; }
+    if(state.phase!=='aim') return;
+    state.drag={id:e.pointerId, sx, sy, px:sx, py:sy, power:0, dirx:0, diry:0, valid:false, left:false, cancel:false, vibStep:0, vibAt:0};
+    state.phase='drag';
+    hideHint();
+  });
+  canvas.addEventListener('pointermove', e=>{
+    const d=state.drag; if(!d || d.id!==e.pointerId) return;
+    const r=canvas.getBoundingClientRect();
+    const sx=e.clientX-r.left, sy=e.clientY-r.top;
+    d.px=sx; d.py=sy;
+    const dx=sx-d.sx, dy=sy-d.sy, len=Math.hypot(dx,dy);
+    if(len>34) d.left=true;
+    const p=curPlayer();
+    const bsx=(p.x-state.cam.x)*state.zoom + state.cw/2, bsy=(p.y-state.cam.y)*state.zoom + state.ch/2;
+    const nearBall=Math.hypot(sx-bsx, sy-bsy) < 22;
+    if(d.left && nearBall){ d.cancel=true; d.valid=false; d.vibStep=0; state.preview=null; updateAimChip(null,'샷 취소 — 놓으면 그대로'); return; }
+    d.cancel=false;
+    const PULL_MAX=Math.min(122, Math.max(92, state.cw*0.30));
+    d.power=clamp(len/PULL_MAX, 0, 1);
+    if(len>=8 && d.power>=0.04){
+      d.valid=true; d.dirx=-dx/len; d.diry=-dy/len;
+      state.preview=simulateShot(state.hole, p.x, p.y, state.club, d.power, d.dirx, d.diry);
+      updateAimChip(d.power, null);
+      // 당기는 동안 파워 10% 단계마다 톡톡(최소 80ms 간격, 8~18ms)
+      const step=Math.min(10, Math.floor(d.power*10));
+      if(step!==d.vibStep){
+        const now=nowMs();
+        if(step>0 && now-d.vibAt>=80){
+          d.vibAt=now;
+          haptic(Math.round(8 + d.power*10));
+        }
+        d.vibStep=step;
+      }
+    } else { d.valid=false; d.vibStep=0; state.preview=null; updateAimChip(null); }
+  });
+  const finish=e=>{
+    const d=state.drag; if(!d || (e && d.id!==e.pointerId)) return;
+    state.drag=null; state.preview=null; updateAimChip(null);
+    if(state.phase!=='drag') return;
+    if(d.valid && !d.cancel && d.power>=0.04){ takeShot(d.power, d.dirx, d.diry); }
+    else state.phase='aim';
+  };
+  canvas.addEventListener('pointerup', finish);
+  canvas.addEventListener('pointercancel', e=>{
+    const d=state.drag; if(d && e && d.id!==e.pointerId) return;
+    state.drag=null; state.preview=null; updateAimChip(null);
+    if(state.phase==='drag') state.phase='aim';
+  });
+}
+
+/* ---------------- misc UI bindings ---------------- */
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  state.cw=Math.max(200, r.width); state.ch=Math.max(300, r.height);
+  state.dpr=Math.min(2.5, (typeof window!=='undefined' && window.devicePixelRatio)||1);
+  canvas.width=Math.round(state.cw*state.dpr); canvas.height=Math.round(state.ch*state.dpr);
+  if(state.hole) state.zoom=Math.max(Math.min(state.cw/VIEW_W, state.ch/96), state.cw/W);
+  else state.zoom=state.cw/VIEW_W;
+  drawMinimap();
+}
+function updateMuteBtn(){
+  const b=$('btnMute'); if(!b) return;
+  b.innerHTML = state.muted
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+}
+function bindUi(){
+  $('btnCourses').addEventListener('click', ()=>{ snd.init(); snd.ui(); openCourses(); });
+  $('btnCard').addEventListener('click', ()=>{ snd.init(); snd.ui(); openCard(); });
+  $('btnMap').addEventListener('click', ()=>{ snd.init(); snd.ui(); if(state.hole) openMap(); });
+  $('minimapBtn').addEventListener('click', ()=>{ snd.init(); snd.ui(); if(state.hole) openMap(); });
+  $('btnBoard').addEventListener('click', ()=>{ snd.init(); snd.ui(); openBoard(state.course?state.course.id:'augusta'); });
+  const br=$('btnRoom'); if(br) br.addEventListener('click', ()=>{ snd.init(); snd.ui(); openRoom(); });
+  $('btnMute').addEventListener('click', ()=>{ snd.init(); state.muted=!state.muted; store.set('golf:muted', state.muted?'1':'0'); updateMuteBtn(); if(!state.muted) snd.ui(); });
+  $('btnOpenBoard').addEventListener('click', ()=>{ snd.init(); snd.ui(); openBoard(state.boardTab); });
+  const bor=$('btnOpenRoom'); if(bor) bor.addEventListener('click', ()=>{ snd.init(); snd.ui(); openRoom(); });
+  $('btnBoardRefresh').addEventListener('click', ()=>{ snd.ui(); refreshBoard(); toast('랭킹을 새로 불러왔어요'); });
+  $('btnMapClose');
+  $('doneBtn').addEventListener('click', ()=>{ snd.ui(); nextHole(); });
+  $('btnNewRound').addEventListener('click', ()=>{
+    const nb=$('btnNewRound');
+    if(state.time < (state._nrArm||0)){
+      state._nrArm=0; nb.textContent='새 라운드'; nb.classList.remove('danger');
+      closeAllOv(); closeOv('ovCard');
+      if(state.course) openSetup(state.course.id, true);
+    } else {
+      state._nrArm=state.time+3;
+      nb.textContent='한 번 더 누르면 새 라운드';
+      nb.classList.add('danger');
+    }
+  });
+  bindCloseButtons();
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState==='visible'){
+      if(state.room) roomFetch(true);
+      if(ovOpen('ovBoard')) refreshBoard();
+    }
+  });
+}
+
+/* ---------------- loop & init ---------------- */
+let _lastT=0;
+function loop(ts){
+  const t=(ts||0)/1000;
+  let dt=_lastT? Math.min(.05, t-_lastT):0.016; _lastT=t;
+  try{ update(dt); if(state.view==='game') draw(); }catch(err){ if(!state._err){ state._err=err; try{ console.error(err); }catch(e){} } }
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(loop);
+}
+function init(){
+  canvas=$('game'); ctx=canvas?canvas.getContext('2d'):null;
+  elMinimap=$('minimap'); mmCtx=elMinimap?elMinimap.getContext('2d'):null;
+  elToast=$('toast'); elIntro=$('holeIntro'); elDone=$('doneCard'); elAimChip=$('aimChip'); elHint=$('hintBar');
+  elAimTxt=$('aimTxt'); elAimFill=$('aimFill'); elAimDist=$('aimDist');
+  ['hHole','hName','hPar','hYd','hRem','hStrokes','hTotal','hDot','hPlayer','hPar'].forEach(id=>{ el[id]=$(id); });
+  el['in1']=$('in1'); el['in2']=$('in2'); el['in3']=$('in3');
+  el['doneWord']=$('doneWord'); el['doneSub']=$('doneSub'); el['doneBtn']=$('doneBtn');
+  el['suTitle']=$('suTitle'); el['suSub']=$('suSub'); el['mpTitle']=$('mpTitle'); el['mpSub']=$('mpSub');
+  el['cdTitle']=$('cdTitle'); el['cdSub']=$('cdSub'); el['cardBody']=$('cardBody');
+  if(window.initialData && window.initialData.courses) state.boardCache=window.initialData.courses;
+  updateMuteBtn();
+  buildClubBar(); bindUi(); bindCanvasInput();
+  if(elHint) elHint.textContent='화면 아무 곳이나 뒤로 당겼다 놓으면 샷!';
+  if(canvas){ resize(); }
+  const nickReady=loadProfile();
+  nickReady.then(()=>{
+    // 저장된 라운드를 먼저 열었을 때, 서버/세션 닉네임이 늦게 와도 플레이어 이름을 맞춰 준다.
+    if(state.view==='game' && state.mode==='solo' && state.players[0] && state.players[0].name==='나'){
+      state.players[0].name=state.nick||'나'; updateHud();
+    }
+    if(state.setup) state.setup.names[0]=state.nick||state.setup.names[0];
+  });
+  renderCourseList();
+  const last=storeSession.get('golf:last');
+  if(last && byId(last) && hasSavedRound(last)){
+    resumeRound(last);
+  } else {
+    openCourses();
+  }
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(loop);
+}
+
+/* test hooks */
+window.__golf={
+  state, COURSES, CLUBS, COLORS, TFRIC, TF: TFRIC,
+  W, BALL_R, CUP_R, clubMaxYd, buildHole:(ci,hi)=>buildHole(COURSES[ci], hi), terrainAt, obAt, inFairway, ell, simulateShot,
+  startFreshRound, resumeRound, loadHole, nextHole, jumpToHole, takeShot, stepBall, holed, hazard,
+  curPlayer, localStandings, standRow, finishHole, clearRound, hasSavedRound, savedRoundInfo,
+  apiGet, apiPost, roomCreate, roomJoin, roomFetch, roomPostHole, submitScore, refreshBoard, startRoomRound, stopRoomPoll,
+  update:(dt)=>{ const n=Math.max(1, Math.ceil(dt/(1/60))); for(let i=0;i<n;i++) update(dt/n); },
+  get terrain(){ return state.terrain; },
+  renderCard, renderCourseList, openSetup, renderSetup, openCard, openMap, renderMap, openBoard, renderBoard, openRoom, renderRoom,
+  onVisible:()=>{ if(state.room) roomFetch(true); if(ovOpen('ovBoard')) refreshBoard(); }
+};
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+})();
+
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
